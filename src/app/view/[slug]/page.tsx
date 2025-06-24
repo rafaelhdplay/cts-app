@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: SectionPageProps) {
     };
   }
   return {
-    title: `${section.title} | Terra Santa Pocket`,
+    title: `${section.title} | Cruz Terra Santa`,
   };
 }
 

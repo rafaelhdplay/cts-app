@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = {
-  title: 'Terra Santa Pocket',
+  title: 'Cruz Terra Santa',
   description: 'Seu portal de bolso para o conteúdo do Cruz Terra Santa.',
 };
 

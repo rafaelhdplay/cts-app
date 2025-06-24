@@ -1,6 +1,6 @@
 import { DashboardButton, DashboardButtonLink } from '@/components/DashboardButton';
 import { Logo } from '@/components/Logo';
-import { BookOpen, Users, PlaySquare, Heart, BookMarked, Shield, NotebookText } from 'lucide-react';
+import { BookOpen, Users, PlaySquare, Heart, BookMarked, Shield, NotebookText, Sparkles } from 'lucide-react';
 
 export default function Home() {
   return (
@@ -12,6 +12,7 @@ export default function Home() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <DashboardButton href="/view/liturgia-diaria" icon={<BookOpen />} title="Liturgia Diária" className="md:col-span-2" />
           <DashboardButton href="/view/santo-do-dia" icon={<Shield />} title="Santo do Dia" className="md:col-span-2" />
+          <DashboardButton href="/chat" icon={<Sparkles />} title="Assistente de Fé (IA)" className="md:col-span-2" />
           
           <DashboardButton href="/view/biblia-online" icon={<BookMarked />} title="Bíblia Online" />
           <DashboardButton href="/view/oracoes" icon={<NotebookText />} title="Orações" />
@@ -29,7 +30,7 @@ export default function Home() {
       </main>
       <footer className="w-full max-w-4xl mt-12 text-center">
         <p className="text-sm text-muted-foreground">
-          Cruz Terra Santa &copy; {new Date().getFullYear()}
+          Cruz Terra Santa &copy; {new Date().getFullYear()} - Versão 1.1
         </p>
       </footer>
     </div>
