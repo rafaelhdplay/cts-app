@@ -1,0 +1,71 @@
+import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { notFound } from 'next/navigation';
+import { cn } from '@/lib/utils';
+
+const sections = {
+  'liturgia-diaria': { url: 'https://cruzterrasanta.com.br/liturgia-diaria/', title: 'Liturgia Diária' },
+  'santo-do-dia': { url: 'https://cruzterrasanta.com.br/santo-do-dia/', title: 'Santo do Dia' },
+  'biblia-online': { url: 'https://cruzterrasanta.com.br/biblia-catolica-online/', title: 'Bíblia Online' },
+  'oracoes': { url: 'https://cruzterrasanta.com.br/oracoes-catolicas/', title: 'Orações' },
+  'todos-os-santos': { url: 'https://cruzterrasanta.com.br/santos-catolicos/', title: 'Todos os Santos' },
+  'videoteca': { url: 'https://cruzterrasanta.com.br/videoteca/', title: 'Videoteca' },
+};
+
+type SectionPageProps = {
+  params: {
+    slug: string;
+  };
+};
+
+export async function generateMetadata({ params }: SectionPageProps) {
+  const section = sections[params.slug as keyof typeof sections];
+  if (!section) {
+    return {
+      title: 'Página não encontrada',
+    };
+  }
+  return {
+    title: `${section.title} | Terra Santa Pocket`,
+  };
+}
+
+export async function generateStaticParams() {
+  return Object.keys(sections).map((slug) => ({
+    slug,
+  }));
+}
+
+export default function SectionPage({ params }: SectionPageProps) {
+  const section = sections[params.slug as keyof typeof sections];
+
+  if (!section) {
+    notFound();
+  }
+
+  return (
+    <div className="flex flex-col h-dvh bg-background">
+      <header className="flex items-center justify-between p-3 border-b border-border bg-card shadow-sm sticky top-0 z-10">
+        <Button variant="ghost" size="icon" asChild>
+          <Link href="/" aria-label="Voltar para a página inicial">
+            <ArrowLeft className="h-5 w-5" />
+          </Link>
+        </Button>
+        <h1 className={cn('text-lg font-headline font-semibold text-foreground truncate', 'sm:text-xl')}>
+          {section.title}
+        </h1>
+        <div className="w-10"></div> {/* Spacer to balance the header */}
+      </header>
+      <main className="flex-1 overflow-hidden bg-white">
+        <iframe
+          src={section.url}
+          title={section.title}
+          className="w-full h-full border-0"
+          // Note: Some websites may prevent embedding via X-Frame-Options headers.
+          // This iframe will only work if cruzterrasanta.com.br allows it.
+        />
+      </main>
+    </div>
+  );
+}
