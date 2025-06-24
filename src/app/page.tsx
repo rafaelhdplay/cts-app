@@ -20,7 +20,7 @@ export default function Home() {
           <DashboardButton href="/view/videoteca" icon={<PlaySquare />} title="Videoteca" />
 
           <DashboardButtonLink
-            href="https://cruzterrasanta.com.br/contribuir/"
+            href="https://biolivre.com.br/cruzterrasanta"
             icon={<Heart />}
             title="Apoie nosso trabalho"
             className="md:col-span-2 bg-accent text-accent-foreground hover:bg-accent/90"
