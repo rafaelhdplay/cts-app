@@ -63,8 +63,8 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="flex flex-col h-dvh bg-background">
-      <header className="flex items-center justify-between p-3 border-b border-border bg-card shadow-sm sticky top-0 z-10">
+    <div className="fixed inset-0 flex flex-col bg-background">
+      <header className="flex items-center justify-between p-3 border-b border-border bg-card shadow-sm z-10">
         <Button variant="ghost" size="icon" asChild>
           <Link href="/" aria-label="Voltar para a página inicial">
             <ArrowLeft className="h-5 w-5" />
