@@ -21,11 +21,11 @@ export function DashboardButton({ href, icon, title, className }: DashboardButto
       className={cn(
         baseClasses,
         // --- LIGHT THEME ---
-        'bg-card/80 backdrop-blur-sm',
+        'bg-card/80 backdrop-blur-sm bg-gradient-to-br from-card to-stone-100',
         'hover:bg-card',
         
         // --- DARK THEME ---
-        'dark:bg-slate-800/60 dark:backdrop-blur-sm dark:border dark:border-slate-700',
+        'dark:bg-slate-800/60 dark:backdrop-blur-sm dark:border dark:border-slate-700 dark:bg-gradient-to-br dark:from-slate-700 dark:to-slate-900',
         'dark:hover:bg-slate-800',
         
         className
@@ -33,13 +33,13 @@ export function DashboardButton({ href, icon, title, className }: DashboardButto
     >
       <div className={cn(
         iconWrapperClasses,
-        'text-primary dark:text-primary'
+        'text-amber-600'
       )}>
         {icon}
       </div>
       <h2 className={cn(
         titleClasses,
-        'font-body text-foreground dark:text-slate-100'
+        'font-body text-foreground dark:text-amber-600'
       )}>
         {title}
       </h2>
