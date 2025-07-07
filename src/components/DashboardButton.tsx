@@ -10,8 +10,9 @@ interface DashboardButtonProps {
 }
 
 const baseClasses =
-  'group flex items-center gap-6 p-6 w-full h-24 rounded-xl shadow-md hover:shadow-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none transition-all duration-200 transform hover:-translate-y-1';
+  'group flex flex-col items-center justify-center gap-2 text-center p-3 w-full aspect-square rounded-3xl shadow-lg hover:shadow-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none transition-all duration-300 transform hover:-translate-y-1.5';
 const iconWrapperClasses = 'transition-transform duration-300 group-hover:scale-110 [&>svg]:w-8 [&>svg]:h-8';
+const titleClasses = 'text-xs font-semibold leading-tight';
 
 export function DashboardButton({ href, icon, title, className }: DashboardButtonProps) {
   return (
@@ -20,37 +21,28 @@ export function DashboardButton({ href, icon, title, className }: DashboardButto
       className={cn(
         baseClasses,
         // --- LIGHT THEME ---
-        // Default state: Subtle gradient with dark text
-        'bg-gradient-to-br from-card to-neutral-100 text-card-foreground',
-        // Hover state: Primary color background with dark text
-        'hover:bg-primary hover:text-primary-foreground',
+        'bg-card/80 backdrop-blur-sm',
+        'hover:bg-card',
         
         // --- DARK THEME ---
-        // Default state: 3D gradient with gold text and white icon
-        'dark:bg-gradient-to-br dark:from-slate-700 dark:to-slate-800 dark:text-primary dark:border dark:border-slate-600',
-        // Hover state: Primary color gradient with dark text/icon
-        'dark:hover:bg-gradient-to-br dark:hover:from-primary/90 dark:hover:to-primary/80 dark:hover:text-primary-foreground dark:hover:border-primary',
+        'dark:bg-slate-800/60 dark:backdrop-blur-sm dark:border dark:border-slate-700',
+        'dark:hover:bg-slate-800',
         
         className
       )}
     >
       <div className={cn(
         iconWrapperClasses,
-        // --- LIGHT THEME ---
-        // Default state icon: Primary color (gold)
-        'text-primary',
-        // Hover state icon: Dark (primary-foreground)
-        'group-hover:text-primary-foreground',
-
-        // --- DARK THEME ---
-        // Default state icon: White (foreground)
-        'dark:text-foreground',
-        // Hover state icon: Dark (primary-foreground)
-        'dark:group-hover:text-primary-foreground'
+        'text-primary dark:text-primary'
       )}>
         {icon}
       </div>
-      <h2 className="text-lg sm:text-xl font-headline font-semibold">{title}</h2>
+      <h2 className={cn(
+        titleClasses,
+        'font-body text-foreground dark:text-slate-100'
+      )}>
+        {title}
+      </h2>
     </Link>
   );
 }
@@ -61,12 +53,25 @@ export function DashboardButtonLink({ href, icon, title, className }: DashboardB
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={cn(baseClasses, className)}
+      className={cn(
+        baseClasses,
+        'bg-primary text-primary-foreground hover:bg-primary/90',
+        'dark:bg-primary dark:hover:bg-primary/90',
+        className
+      )}
     >
-      <div className={cn(iconWrapperClasses)}>
+      <div className={cn(
+        iconWrapperClasses,
+        'text-primary-foreground'
+      )}>
         {icon}
       </div>
-      <h2 className="text-lg sm:text-xl font-headline font-semibold">{title}</h2>
+      <h2 className={cn(
+        titleClasses,
+        'font-body text-primary-foreground'
+      )}>
+        {title}
+      </h2>
     </a>
   );
 }
