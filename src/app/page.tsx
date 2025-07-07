@@ -1,12 +1,16 @@
 import { DashboardButton, DashboardButtonLink } from '@/components/DashboardButton';
 import { Logo } from '@/components/Logo';
 import { BookOpen, Users, PlaySquare, Heart, BookMarked, Shield, NotebookText, Sparkles } from 'lucide-react';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 export default function Home() {
   return (
     <div className="flex flex-col items-center min-h-screen bg-background text-foreground p-4 sm:p-6 md:p-8">
-      <header className="w-full max-w-4xl mb-8 mt-4">
+      <header className="w-full max-w-4xl mb-8 mt-4 relative">
         <Logo />
+        <div className="absolute top-0 right-0">
+          <ThemeToggle />
+        </div>
       </header>
       <main className="w-full max-w-2xl">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
