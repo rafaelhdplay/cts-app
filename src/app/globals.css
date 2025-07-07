@@ -5,13 +5,13 @@
 @layer base {
   :root {
     --background: 0 0% 94.1%; /* #f0f0f0 */
-    --foreground: 224 71.4% 4.1%; /* A dark navy blue */
+    --foreground: 240 6% 10%; /* #18191b - Charcoal Gray */
 
     --card: 0 0% 100%;
-    --card-foreground: 224 71.4% 4.1%;
+    --card-foreground: 240 6% 10%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 224 71.4% 4.1%;
+    --popover-foreground: 240 6% 10%;
 
     --primary: 28 44% 65.1%; /* #d4a274 */
     --primary-foreground: 24 9.8% 10%;

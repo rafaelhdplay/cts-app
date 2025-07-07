@@ -20,14 +20,14 @@ export function DashboardButton({ href, icon, title, className }: DashboardButto
       className={cn(
         baseClasses,
         // --- LIGHT THEME ---
-        // Default state: Keep the subtle gradient background with dark text
+        // Default state: Subtle gradient with dark text
         'bg-gradient-to-br from-card to-neutral-100 text-card-foreground',
-        // Hover state: Gold background with dark text/icon
-        'hover:bg-[#FFD700] hover:text-card-foreground',
+        // Hover state: Primary color background with dark text
+        'hover:bg-primary hover:text-primary-foreground',
         
         // --- DARK THEME ---
         // Default state: 3D gradient with gold text and white icon
-        'dark:bg-gradient-to-br dark:from-slate-700 dark:to-slate-800 dark:text-[#FFD700] dark:border dark:border-slate-600',
+        'dark:bg-gradient-to-br dark:from-slate-700 dark:to-slate-800 dark:text-primary dark:border dark:border-slate-600',
         // Hover state: Primary color gradient with dark text/icon
         'dark:hover:bg-gradient-to-br dark:hover:from-primary/90 dark:hover:to-primary/80 dark:hover:text-primary-foreground dark:hover:border-primary',
         
@@ -37,10 +37,10 @@ export function DashboardButton({ href, icon, title, className }: DashboardButto
       <div className={cn(
         iconWrapperClasses,
         // --- LIGHT THEME ---
-        // Default state icon: Gold
-        'text-[#FFD700]',
-        // Hover state icon: Dark to contrast with gold background
-        'group-hover:text-card-foreground',
+        // Default state icon: Primary color (gold)
+        'text-primary',
+        // Hover state icon: Dark (primary-foreground)
+        'group-hover:text-primary-foreground',
 
         // --- DARK THEME ---
         // Default state icon: White (foreground)
