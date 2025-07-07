@@ -19,17 +19,35 @@ export function DashboardButton({ href, icon, title, className }: DashboardButto
       href={href} 
       className={cn(
         baseClasses,
-        // Light theme with subtle gradient
+        // --- LIGHT THEME ---
+        // Default state: Keep the subtle gradient background with dark text
         'bg-gradient-to-br from-card to-neutral-100 text-card-foreground',
-        // Dark theme with 3D gradient effect
-        'dark:bg-gradient-to-br dark:from-slate-700 dark:to-slate-800 dark:text-foreground dark:border dark:border-slate-600',
-        // Hover styles for both themes
-        'hover:text-primary-foreground hover:bg-gradient-to-br hover:from-primary/90 hover:to-primary/80',
-        'dark:hover:border-primary',
+        // Hover state: Gold background with dark text/icon
+        'hover:bg-[#FFD700] hover:text-card-foreground',
+        
+        // --- DARK THEME ---
+        // Default state: 3D gradient with gold text and white icon
+        'dark:bg-gradient-to-br dark:from-slate-700 dark:to-slate-800 dark:text-[#FFD700] dark:border dark:border-slate-600',
+        // Hover state: Primary color gradient with dark text/icon
+        'dark:hover:bg-gradient-to-br dark:hover:from-primary/90 dark:hover:to-primary/80 dark:hover:text-primary-foreground dark:hover:border-primary',
+        
         className
       )}
     >
-      <div className={cn(iconWrapperClasses, 'text-primary group-hover:text-primary-foreground')}>
+      <div className={cn(
+        iconWrapperClasses,
+        // --- LIGHT THEME ---
+        // Default state icon: Gold
+        'text-[#FFD700]',
+        // Hover state icon: Dark to contrast with gold background
+        'group-hover:text-card-foreground',
+
+        // --- DARK THEME ---
+        // Default state icon: White (foreground)
+        'dark:text-foreground',
+        // Hover state icon: Dark (primary-foreground)
+        'dark:group-hover:text-primary-foreground'
+      )}>
         {icon}
       </div>
       <h2 className="text-lg sm:text-xl font-headline font-semibold">{title}</h2>
