@@ -6,31 +6,31 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 export default function Home() {
   return (
     <div className="flex flex-col items-center min-h-screen bg-background text-foreground p-4 sm:p-6">
-      <header className="w-full max-w-4xl mb-8 mt-4 relative">
+      <header className="w-full max-w-4xl mb-12 mt-4 relative">
         <Logo />
         <div className="absolute top-0 right-0">
           <ThemeToggle />
         </div>
       </header>
       <main className="w-full max-w-sm mx-auto">
-        <div className="grid grid-cols-3 gap-4">
-          <DashboardButton href="/view/liturgia-diaria" icon={<BookOpen />} title="Liturgia" />
-          <DashboardButton href="/view/santo-do-dia" icon={<Shield />} title="Santo" />
-          <DashboardButton href="/chat" icon={<Sparkles />} title="Frei IA" />
+        <div className="grid grid-cols-3 gap-x-4 gap-y-8">
+          <DashboardButton href="/view/liturgia-diaria" icon={<BookOpen />} title="Liturgia Diária" />
+          <DashboardButton href="/view/santo-do-dia" icon={<Shield />} title="Santo do Dia" />
+          <DashboardButton href="/chat" icon={<Sparkles />} title="Assistente IA" />
           
-          <DashboardButton href="/view/biblia-online" icon={<BookMarked />} title="Bíblia" />
-          <DashboardButton href="/view/oracoes" icon={<NotebookText />} title="Orações" />
-          <DashboardButton href="/view/todos-os-santos" icon={<Users />} title="Santos" />
+          <DashboardButton href="/view/biblia-online" icon={<BookMarked />} title="Bíblia Online" />
+          <DashboardButton href="/view/oracoes" icon={<NotebookText />} title="Livro de Orações" />
+          <DashboardButton href="/view/todos-os-santos" icon={<Users />} title="Todos os Santos" />
 
           <DashboardButton href="/view/videoteca" icon={<PlaySquare />} title="Videoteca" />
           <DashboardButtonLink
             href="https://biolivre.com.br/cruzterrasanta"
             icon={<Heart />}
-            title="Apoie"
+            title="Apoie o Projeto"
           />
         </div>
       </main>
-      <footer className="w-full max-w-4xl mt-12 text-center">
+      <footer className="w-full max-w-4xl mt-auto pt-12 pb-4 text-center">
         <p className="text-sm text-muted-foreground">
           Cruz Terra Santa &copy; {new Date().getFullYear()} - Versão 1.1
         </p>
