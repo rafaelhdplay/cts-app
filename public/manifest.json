@@ -1,24 +1,24 @@
+
 {
   "name": "Cruz Terra Santa",
-  "short_name": "CruzTerraSanta",
+  "short_name": "Terra Santa",
   "description": "Seu portal de bolso para o conteúdo do Cruz Terra Santa.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f0f0f0",
+  "theme_color": "#d4a274",
   "icons": [
     {
-      "src": "/icons/icon-192x192.svg",
+      "src": "/icons/icon-192x192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/icons/icon-512x512.svg",
+      "src": "/icons/icon-512x512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     }
-  ],
-  "start_url": "/",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#f0f0f0",
-  "theme_color": "#d4a274"
+  ]
 }
