@@ -15,7 +15,20 @@ const iconWrapperClasses = 'transition-transform duration-300 group-hover:scale-
 
 export function DashboardButton({ href, icon, title, className }: DashboardButtonProps) {
   return (
-    <Link href={href} className={cn(baseClasses, 'bg-card text-card-foreground hover:bg-primary/90 hover:text-primary-foreground', className)}>
+    <Link 
+      href={href} 
+      className={cn(
+        baseClasses,
+        // Light theme with subtle gradient
+        'bg-gradient-to-br from-card to-neutral-100 text-card-foreground',
+        // Dark theme with 3D gradient effect
+        'dark:bg-gradient-to-br dark:from-slate-700 dark:to-slate-800 dark:text-foreground dark:border dark:border-slate-600',
+        // Hover styles for both themes
+        'hover:text-primary-foreground hover:bg-gradient-to-br hover:from-primary/90 hover:to-primary/80',
+        'dark:hover:border-primary',
+        className
+      )}
+    >
       <div className={cn(iconWrapperClasses, 'text-primary group-hover:text-primary-foreground')}>
         {icon}
       </div>
