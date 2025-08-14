@@ -16,9 +16,9 @@ export default function Home() {
         <div className="grid grid-cols-3 gap-x-4 gap-y-8">
           <DashboardButton href="/view/liturgia-diaria" icon={<BookOpen />} title="Liturgia Diária" />
           <DashboardButton href="/view/santo-do-dia" icon={<Shield />} title="Santo do Dia" />
-          <DashboardButton href="/chat" icon={<Sparkles />} title="Assistente IA" />
+          <DashboardButton href="/chat" icon={<Sparkles />} title="Peça sua Oração" />
           
-          <DashboardButton href="/view/biblia-online" icon={<BookMarked />} title="Bíblia Online" />
+          <DashboardButton href="/view/biblia-online" icon={<BookMarked />} title="Bíblia Sagrada" />
           <DashboardButton href="/view/oracoes" icon={<NotebookText />} title="Livro de Orações" />
           <DashboardButton href="/view/todos-os-santos" icon={<Users />} title="Todos os Santos" />
 
