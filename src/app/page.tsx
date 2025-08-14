@@ -26,7 +26,7 @@ export default function Home() {
           <DashboardButtonLink
             href="https://biolivre.com.br/cruzterrasanta"
             icon={<Heart />}
-            title="Apoie o Projeto"
+            title="Apoie Nossa Missão"
           />
         </div>
       </main>
