@@ -3,6 +3,8 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { cn } from '@/lib/utils';
 import { ThemeProvider } from '@/components/ThemeProvider';
+import { PWABootstrap } from '@/components/PWABootstrap';
+
 
 const APP_NAME = "Cruz Terra Santa";
 const APP_DESCRIPTION = "Seu portal de bolso para o conteúdo do Cruz Terra Santa.";
@@ -47,6 +49,7 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet" />
       </head>
       <body className={cn('font-body antialiased')}>
+        <PWABootstrap />
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

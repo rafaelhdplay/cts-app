@@ -1,11 +1,12 @@
 {
+  "theme_color": "#d4a274",
+  "background_color": "#f0f0f0",
+  "display": "standalone",
+  "scope": "/",
+  "start_url": "/",
   "name": "Cruz Terra Santa",
   "short_name": "Cruz Terra Santa",
   "description": "Seu portal de bolso para o conteúdo do Cruz Terra Santa.",
-  "start_url": "/",
-  "display": "standalone",
-  "background_color": "#d4a274",
-  "theme_color": "#d4a274",
   "icons": [
     {
       "src": "/icons/icon-192x192.png",

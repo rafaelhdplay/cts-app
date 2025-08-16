@@ -1,5 +1,6 @@
 import { DashboardButton, DashboardButtonLink } from '@/components/DashboardButton';
 import { Logo } from '@/components/Logo';
+import { PWAInstallButtons } from '@/components/PWAInstallButtons';
 import { BookOpen, Users, PlaySquare, Heart, BookMarked, Shield, NotebookText, Sparkles } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
@@ -28,6 +29,9 @@ export default function Home() {
             icon={<Heart />}
             title="Apoie Nossa Missão"
           />
+        </div>
+        <div className="mt-12 w-full flex justify-center">
+            <PWAInstallButtons />
         </div>
       </main>
       <footer className="w-full max-w-4xl mt-auto pt-12 pb-4 text-center">
