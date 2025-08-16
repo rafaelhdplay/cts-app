@@ -44,7 +44,7 @@ export default function Home() {
           />
         </div>
         <div className="mt-12 w-full flex justify-center">
-            <PWAInstallButtons />
+            <PWAInstallButtons isStandalone={isStandalone} />
         </div>
       </main>
       <footer className="w-full max-w-4xl mt-auto pt-12 pb-4 text-center">

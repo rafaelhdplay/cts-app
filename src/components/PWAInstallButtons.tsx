@@ -24,19 +24,20 @@ interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
 }
 
-export function PWAInstallButtons() {
+type PWAInstallButtonsProps = {
+  isStandalone: boolean;
+};
+
+export function PWAInstallButtons({ isStandalone }: PWAInstallButtonsProps) {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [isStandalone, setIsStandalone] = useState(false);
   const [os, setOs] = useState<'ios' | 'android' | 'windows' | 'other'>('other');
   const [showIosModal, setShowIosModal] = useState(false);
   const [showInstallButton, setShowInstallButton] = useState(false);
   const { theme } = useTheme();
 
   useEffect(() => {
-    // This effect should only run once on the client
-    const checkStandalone = () => window.matchMedia('(display-mode: standalone)').matches || (window.navigator as any).standalone;
-    if (checkStandalone()) {
-      setIsStandalone(true);
+    if (isStandalone) {
+      setShowInstallButton(false);
       return;
     }
 
@@ -69,7 +70,7 @@ export function PWAInstallButtons() {
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     };
-  }, []);
+  }, [isStandalone]);
 
   const handleInstallClick = async () => {
     if (os === 'ios') {
@@ -82,8 +83,7 @@ export function PWAInstallButtons() {
       const { outcome } = await deferredPrompt.userChoice;
       if (outcome === 'accepted') {
         console.log('Usuário aceitou a instalação');
-        // Hide button after install
-        setIsStandalone(true);
+        setShowInstallButton(false); // Hide button after successful install
       } else {
         console.log('Usuário recusou a instalação');
       }
@@ -91,9 +91,7 @@ export function PWAInstallButtons() {
     } else if (os === 'android' || os === 'windows') {
         // Fallback for when prompt isn't available, e.g. user dismissed it.
         // You could show a different modal explaining how to install from browser menu.
-        // For now, we just log it.
-        console.log('Prompt de instalação não disponível. O usuário precisa usar o menu do navegador.');
-        // Maybe open a modal here explaining how to install manually?
+        alert('Para instalar, use a opção "Instalar aplicativo" no menu do seu navegador (normalmente três pontinhos no canto superior direito).');
     }
   };
   
@@ -148,8 +146,7 @@ export function PWAInstallButtons() {
           </Button>
         );
       default:
-        // Botão genérico para outros sistemas (Linux, Mac etc.), não será mostrado
-        // com a lógica atual, mas é um bom fallback.
+        // Não mostrar nada por padrão se o SO não for detectado
         return null;
     }
   };
