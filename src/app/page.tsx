@@ -3,7 +3,7 @@
 import { DashboardButton, DashboardButtonLink } from '@/components/DashboardButton';
 import { Logo } from '@/components/Logo';
 import { PWAInstallButtons } from '@/components/PWAInstallButtons';
-import { BookOpen, Users, PlaySquare, Heart, BookMarked, Shield, NotebookText, Sparkles } from 'lucide-react';
+import { BookOpen, Users, PlaySquare, Heart, BookMarked, Shield, NotebookText, Sparkles, Download } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { useState, useEffect } from 'react';
 
@@ -37,14 +37,14 @@ export default function Home() {
           <DashboardButton href="/view/todos-os-santos" icon={<Users />} title="Todos os Santos" />
 
           <DashboardButton href="/view/videoteca" icon={<PlaySquare />} title="Videoteca" />
+          {!isStandalone && (
+            <DashboardButton href="/install" icon={<Download />} title="Instalar Aplicativo (APP)" />
+          )}
           <DashboardButtonLink
             href="https://biolivre.com.br/cruzterrasanta"
             icon={<Heart />}
             title="Apoie Nossa Missão"
           />
-        </div>
-        <div className="mt-12 w-full flex justify-center">
-            <PWAInstallButtons isStandalone={isStandalone} />
         </div>
       </main>
       <footer className="w-full max-w-4xl mt-auto pt-12 pb-4 text-center">
