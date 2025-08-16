@@ -1,10 +1,23 @@
+'use client';
+
 import { DashboardButton, DashboardButtonLink } from '@/components/DashboardButton';
 import { Logo } from '@/components/Logo';
 import { PWAInstallButtons } from '@/components/PWAInstallButtons';
 import { BookOpen, Users, PlaySquare, Heart, BookMarked, Shield, NotebookText, Sparkles } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { useState, useEffect } from 'react';
 
 export default function Home() {
+  const [isStandalone, setIsStandalone] = useState(false);
+
+  useEffect(() => {
+    // This check ensures we only run on the client side
+    if (typeof window !== 'undefined') {
+      const isCurrentlyStandalone = window.matchMedia('(display-mode: standalone)').matches || (window.navigator as any).standalone;
+      setIsStandalone(isCurrentlyStandalone);
+    }
+  }, []);
+
   return (
     <div className="flex flex-col items-center min-h-screen bg-background text-foreground p-4 sm:p-6">
       <header className="w-full max-w-4xl mb-12 mt-4 relative">
@@ -35,6 +48,9 @@ export default function Home() {
         </div>
       </main>
       <footer className="w-full max-w-4xl mt-auto pt-12 pb-4 text-center">
+        {isStandalone && (
+            <p className="text-sm text-muted-foreground mb-2">App já instalado neste dispositivo.</p>
+        )}
         <p className="text-sm text-muted-foreground">
           Cruz Terra Santa &copy; {new Date().getFullYear()} - Versão 1.1
         </p>
