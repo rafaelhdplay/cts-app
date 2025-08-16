@@ -106,7 +106,12 @@ export default function InstallPage() {
           <div className="w-10"></div> {/* Spacer */}
         </header>
 
-        <main className="flex-1 flex flex-col items-center justify-center p-4">
+        <main className="flex-1 flex flex-col items-center justify-center p-4 text-center">
+            <div className="mb-8 max-w-sm">
+                <p className="text-muted-foreground">
+                    Para uma melhor experiência, instale o aplicativo no seu dispositivo. Escolha a opção correspondente ao seu sistema operacional abaixo.
+                </p>
+            </div>
           <div className="w-full max-w-sm flex justify-center items-start gap-4">
               <DashboardActionButton
                 icon={<WindowsIcon />}
