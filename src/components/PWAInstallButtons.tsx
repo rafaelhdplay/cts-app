@@ -33,42 +33,43 @@ export function PWAInstallButtons() {
   const { theme } = useTheme();
 
   useEffect(() => {
-    // Detectar se o app já está rodando em modo standalone
-    if (window.matchMedia('(display-mode: standalone)').matches || (window.navigator as any).standalone) {
+    // This effect should only run once on the client
+    const checkStandalone = () => window.matchMedia('(display-mode: standalone)').matches || (window.navigator as any).standalone;
+    if (checkStandalone()) {
       setIsStandalone(true);
-      return; // Se já está instalado, não faz mais nada
+      return;
     }
 
-    // Detectar SO
     const userAgent = window.navigator.userAgent.toLowerCase();
+    let detectedOs: 'ios' | 'android' | 'windows' | 'other' = 'other';
     if (/iphone|ipad|ipod/.test(userAgent)) {
-      setOs('ios');
-      setShowInstallButton(true);
+      detectedOs = 'ios';
     } else if (/android/.test(userAgent)) {
-      setOs('android');
+      detectedOs = 'android';
     } else if (/windows/.test(userAgent)) {
-      setOs('windows');
+      detectedOs = 'windows';
     }
+    setOs(detectedOs);
 
-    // Ouvir pelo evento que permite a instalação
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
-      setShowInstallButton(true);
+      if (detectedOs === 'android' || detectedOs === 'windows') {
+        setShowInstallButton(true);
+      }
     };
-
+    
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-
-    // Se o app já foi instalado, o deferredPrompt será null.
-    // Mesmo assim, mostramos o botão no Android/Windows caso o usuário queira usar o menu do browser.
-    if (os === 'android' || os === 'windows') {
+    
+    // For iOS, always show the button
+    if (detectedOs === 'ios') {
         setShowInstallButton(true);
     }
-    
+
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     };
-  }, [os]);
+  }, []);
 
   const handleInstallClick = async () => {
     if (os === 'ios') {
@@ -81,13 +82,21 @@ export function PWAInstallButtons() {
       const { outcome } = await deferredPrompt.userChoice;
       if (outcome === 'accepted') {
         console.log('Usuário aceitou a instalação');
+        // Hide button after install
+        setIsStandalone(true);
       } else {
         console.log('Usuário recusou a instalação');
       }
       setDeferredPrompt(null);
+    } else if (os === 'android' || os === 'windows') {
+        // Fallback for when prompt isn't available, e.g. user dismissed it.
+        // You could show a different modal explaining how to install from browser menu.
+        // For now, we just log it.
+        console.log('Prompt de instalação não disponível. O usuário precisa usar o menu do navegador.');
+        // Maybe open a modal here explaining how to install manually?
     }
   };
-
+  
   const getButtonTitle = () => {
     if (deferredPrompt) {
       return 'Instalar Aplicativo (APP)';
@@ -139,12 +148,9 @@ export function PWAInstallButtons() {
           </Button>
         );
       default:
-        // Botão genérico para outros sistemas (Linux, Mac etc.)
-        return (
-           <Button onClick={handleInstallClick} className="w-full" title={getButtonTitle()}>
-            <Download className="mr-2 h-5 w-5"/> Instalar o App
-          </Button>
-        );
+        // Botão genérico para outros sistemas (Linux, Mac etc.), não será mostrado
+        // com a lógica atual, mas é um bom fallback.
+        return null;
     }
   };
 
