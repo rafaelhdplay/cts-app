@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { cn } from '@/lib/utils';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { PWABootstrap } from '@/components/PWABootstrap';
+import { FirebaseAnalytics } from '@/components/FirebaseAnalytics';
 
 
 const APP_NAME = "Cruz Terra Santa";
@@ -50,6 +51,7 @@ export default function RootLayout({
       </head>
       <body className={cn('font-body antialiased')}>
         <PWABootstrap />
+        <FirebaseAnalytics />
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
