@@ -2,6 +2,7 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAnalytics, isSupported } from "firebase/analytics";
 import { getPerformance } from "firebase/performance";
+import { getAuth } from "firebase/auth";
 
 const firebaseConfig = {
   projectId: "terra-santa-pocket",
@@ -16,8 +17,9 @@ const firebaseConfig = {
 
 // Initialize Firebase
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const auth = getAuth(app);
 const analytics = isSupported().then(yes => yes ? getAnalytics(app) : null);
 const performance = isSupported().then(yes => yes ? getPerformance(app) : null);
 
 
-export { app, analytics, performance };
+export { app, auth, analytics, performance };
