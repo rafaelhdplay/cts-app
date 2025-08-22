@@ -2,21 +2,12 @@
 
 import { DashboardButton, DashboardButtonLink } from '@/components/DashboardButton';
 import { Logo } from '@/components/Logo';
-import { PWAInstallButtons } from '@/components/PWAInstallButtons';
+import { usePWA } from '@/hooks/usePWA';
 import { BookOpen, Users, PlaySquare, Heart, BookMarked, Shield, NotebookText, Sparkles, Download } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import { useState, useEffect } from 'react';
 
 export default function Home() {
-  const [isStandalone, setIsStandalone] = useState(false);
-
-  useEffect(() => {
-    // This check ensures we only run on the client side
-    if (typeof window !== 'undefined') {
-      const isCurrentlyStandalone = window.matchMedia('(display-mode: standalone)').matches || (window.navigator as any).standalone;
-      setIsStandalone(isCurrentlyStandalone);
-    }
-  }, []);
+  const { isStandalone } = usePWA();
 
   return (
     <div className="flex flex-col items-center min-h-screen bg-background text-foreground p-4 sm:p-6">
