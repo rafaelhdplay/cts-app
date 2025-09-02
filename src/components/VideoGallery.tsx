@@ -34,9 +34,9 @@ export async function VideoGallery() {
   if (!videos || videos.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center h-full text-center p-8">
-         <h2 className="text-xl font-semibold mb-2">Nenhum vídeo encontrado</h2>
+         <h2 className="text-xl font-semibold mb-2">Erro ao Carregar Vídeos</h2>
          <p className="text-muted-foreground max-w-md">
-            Não foi possível carregar os vídeos da playlist no momento. Isso pode ser um problema temporário com a API do YouTube ou a playlist pode estar vazia.
+            Não foi possível carregar os vídeos da playlist no momento. Isso pode ser um problema temporário com a API do YouTube ou a chave de API pode estar configurada incorretamente.
          </p>
       </div>
     );
