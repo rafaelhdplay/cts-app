@@ -32,7 +32,7 @@ export default function VideosPage() {
           </Link>
         </Button>
         <h1 className={cn('text-lg font-headline font-semibold text-foreground truncate', 'sm:text-xl')}>
-          Videoteca Dinâmica
+          Videoteca
         </h1>
         <div className="w-10"></div> {/* Spacer */}
       </header>

@@ -27,7 +27,7 @@ export default function Home() {
           <DashboardButton href="/view/oracoes" icon={<NotebookText />} title="Livro de Orações" />
           <DashboardButton href="/view/todos-os-santos" icon={<Users />} title="Todos os Santos" />
 
-          <DashboardButton href="/view/videoteca" icon={<PlaySquare />} title="Videoteca" />
+          <DashboardButton href="/videos" icon={<PlaySquare />} title="Videoteca" />
           {!isStandalone && (
             <DashboardButton href="/install" icon={<Download />} title="Instalar Aplicativo (APP)" />
           )}
