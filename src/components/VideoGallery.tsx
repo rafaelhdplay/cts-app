@@ -6,6 +6,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import {
   Dialog,
   DialogContent,
+  DialogTitle,
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 
@@ -189,6 +190,10 @@ export function VideoGallery() {
         }}
       >
         <DialogContent className="p-0 border-0 max-w-4xl w-full bg-transparent shadow-none">
+          {/* sr-only makes the title available to screen readers but not visually */}
+          <DialogTitle className="sr-only">
+            {selectedVideo?.title || 'Player de vídeo'}
+          </DialogTitle>
           <div className="aspect-video">
             <iframe
               src={embedUrl}
