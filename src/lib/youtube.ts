@@ -1,7 +1,6 @@
 'use server';
 
 import 'server-only';
-import { firebaseConfig } from '@/lib/firebase'; // Importando a configuração do Firebase
 
 export interface PlaylistItem {
   id: string;
@@ -10,13 +9,13 @@ export interface PlaylistItem {
   videoId: string;
 }
 
-const API_KEY = firebaseConfig.apiKey; // Usando a chave de API do Firebase
+const API_KEY = process.env.YOUTUBE_API_KEY;
 const PLAYLIST_ID = 'PL4cm_aFcOm34IgzA4zbF9N7r5I4HpSOh5';
 const YOUTUBE_API_URL = 'https://www.googleapis.com/youtube/v3/playlistItems';
 
 export async function getPlaylistVideos(): Promise<PlaylistItem[]> {
   if (!API_KEY) {
-    console.error('Chave de API do Firebase não encontrada.');
+    console.error('Chave de API do YouTube não encontrada nas variáveis de ambiente.');
     return [];
   }
 
