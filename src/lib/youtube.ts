@@ -9,16 +9,16 @@ export interface PlaylistItem {
   videoId: string;
 }
 
-const API_KEY = process.env.YOUTUBE_API_KEY;
+// TEMPORARY DIAGNOSTIC STEP: Hardcoding the API Key
+const API_KEY = 'AIzaSyCFv7eUGuj9WQVqpbClbFqTiWBesxylpck';
 const PLAYLIST_ID = 'PL4cm_aFcOm34IgzA4zbF9N7r5I4HpSOh5';
 const YOUTUBE_API_URL = 'https://www.googleapis.com/youtube/v3/playlistItems';
 
 export async function getPlaylistVideos(): Promise<PlaylistItem[]> {
-  // Diagnóstico: Imprimir a chave que o servidor está usando.
   console.log('Using YouTube API Key:', API_KEY ? `"${API_KEY.substring(0, 4)}...${API_KEY.substring(API_KEY.length - 4)}"`: "Not Found");
 
   if (!API_KEY) {
-    console.error('Chave de API do YouTube não configurada no ambiente.');
+    console.error('Chave de API do YouTube não configurada.');
     return [];
   }
 
@@ -30,9 +30,9 @@ export async function getPlaylistVideos(): Promise<PlaylistItem[]> {
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
+      const errorBody = await response.json();
       console.error('Erro ao buscar playlist do YouTube. Status:', response.status);
-      console.error('Resposta da API:', errorText);
+      console.error('Resposta da API:', JSON.stringify(errorBody, null, 2));
       return [];
     }
 
