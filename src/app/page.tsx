@@ -43,7 +43,7 @@ export default function Home() {
             <p className="text-sm text-muted-foreground mb-2">App já instalado neste dispositivo.</p>
         )}
         <p className="text-sm text-muted-foreground">
-          Cruz Terra Santa &copy; {new Date().getFullYear()} - Versão 1.1
+          Cruz Terra Santa &copy; {new Date().getFullYear()} - Versão 1.2
         </p>
       </footer>
     </div>
