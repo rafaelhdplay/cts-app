@@ -1,6 +1,7 @@
 'use server';
 
 import 'server-only';
+import { firebaseConfig } from '@/lib/firebase'; // Importando a configuração do Firebase
 
 export interface PlaylistItem {
   id: string;
@@ -9,16 +10,13 @@ export interface PlaylistItem {
   videoId: string;
 }
 
-// TEMPORARY DIAGNOSTIC STEP: Hardcoding the API Key
-const API_KEY = 'AIzaSyCFv7eUGuj9WQVqpbClbFqTiWBesxylpck';
+const API_KEY = firebaseConfig.apiKey; // Usando a chave de API do Firebase
 const PLAYLIST_ID = 'PL4cm_aFcOm34IgzA4zbF9N7r5I4HpSOh5';
 const YOUTUBE_API_URL = 'https://www.googleapis.com/youtube/v3/playlistItems';
 
 export async function getPlaylistVideos(): Promise<PlaylistItem[]> {
-  console.log('Using YouTube API Key:', API_KEY ? `"${API_KEY.substring(0, 4)}...${API_KEY.substring(API_KEY.length - 4)}"`: "Not Found");
-
   if (!API_KEY) {
-    console.error('Chave de API do YouTube não configurada.');
+    console.error('Chave de API do Firebase não encontrada.');
     return [];
   }
 
@@ -39,7 +37,7 @@ export async function getPlaylistVideos(): Promise<PlaylistItem[]> {
     const data = await response.json();
 
     if (!data.items) {
-        return [];
+      return [];
     }
 
     const items: PlaylistItem[] = data.items
