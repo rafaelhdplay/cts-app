@@ -190,19 +190,20 @@ export function VideoGallery() {
         }}
       >
         <DialogContent className="p-0 border-0 max-w-4xl w-full bg-transparent shadow-none">
-          {/* sr-only makes the title available to screen readers but not visually */}
           <DialogTitle className="sr-only">
             {selectedVideo?.title || 'Player de vídeo'}
           </DialogTitle>
           <div className="aspect-video">
-            <iframe
-              src={embedUrl}
-              title="Player de vídeo do YouTube"
-              frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-              className="w-full h-full rounded-lg"
-            ></iframe>
+            {selectedVideo && (
+              <iframe
+                src={embedUrl}
+                title="Player de vídeo do YouTube"
+                frameBorder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                className="w-full h-full rounded-lg"
+              ></iframe>
+            )}
           </div>
         </DialogContent>
       </Dialog>
