@@ -15,7 +15,8 @@ const YOUTUBE_API_URL = 'https://www.googleapis.com/youtube/v3/playlistItems';
 
 export async function getPlaylistVideos(): Promise<PlaylistItem[]> {
   if (!API_KEY) {
-    console.error('Chave de API do YouTube não configurada.');
+    console.error('Chave de API do YouTube não configurada no ambiente.');
+    // Isso aparecerá no console do servidor se a chave não for encontrada.
     return [];
   }
 
@@ -27,8 +28,11 @@ export async function getPlaylistVideos(): Promise<PlaylistItem[]> {
     });
 
     if (!response.ok) {
-      const errorData = await response.json();
-      console.error('Erro ao buscar playlist do YouTube:', errorData);
+      // Tenta ler o corpo da resposta como texto para ver a mensagem de erro bruta.
+      const errorText = await response.text();
+      console.error('Erro ao buscar playlist do YouTube. Status:', response.status);
+      console.error('Resposta da API:', errorText);
+      // Retorna array vazio para não quebrar a UI.
       return [];
     }
 
@@ -40,6 +44,7 @@ export async function getPlaylistVideos(): Promise<PlaylistItem[]> {
 
     const items: PlaylistItem[] = data.items
       .filter((item: any) => 
+        item.snippet?.title &&
         item.snippet?.title !== 'Private video' && 
         item.snippet?.title !== 'Deleted video' &&
         item.snippet?.resourceId?.videoId
@@ -54,7 +59,7 @@ export async function getPlaylistVideos(): Promise<PlaylistItem[]> {
     return items;
 
   } catch (error) {
-    console.error('Erro na função getPlaylistVideos:', error);
+    console.error('Erro na execução da função getPlaylistVideos:', error);
     return []; // Retorna um array vazio em caso de erro para não quebrar a UI
   }
 }
