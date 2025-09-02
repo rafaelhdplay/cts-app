@@ -10,9 +10,9 @@ export const metadata = {
   title: 'Videoteca | Cruz Terra Santa',
 };
 
-const VideoGallerySkeleton = () => (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 p-4">
-      {Array.from({ length: 9 }).map((_, i) => (
+const VideoPageSkeleton = () => (
+    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6 p-4 sm:p-6">
+      {Array.from({ length: 12 }).map((_, i) => (
         <div key={i} className="space-y-2">
           <Skeleton className="h-48 w-full rounded-lg" />
           <Skeleton className="h-4 w-5/6" />
@@ -37,7 +37,7 @@ export default function VideosPage() {
         <div className="w-10"></div> {/* Spacer */}
       </header>
       <main className="flex-1 overflow-y-auto">
-        <Suspense fallback={<VideoGallerySkeleton />}>
+        <Suspense fallback={<VideoPageSkeleton />}>
             <VideoGallery />
         </Suspense>
       </main>
