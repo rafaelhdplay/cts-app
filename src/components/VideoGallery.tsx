@@ -8,7 +8,6 @@ import {
   DialogContent,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { cn } from '@/lib/utils';
 
 export interface PlaylistItem {
   id: string;
@@ -189,11 +188,11 @@ export function VideoGallery() {
           }
         }}
       >
-        <DialogContent className="p-0 border-0 max-w-4xl w-full bg-transparent shadow-none">
-          <DialogTitle className="sr-only">
+        <DialogContent className="p-0 border-0 bg-transparent shadow-none w-full max-w-sm sm:max-w-md">
+           <DialogTitle className="sr-only">
             {selectedVideo?.title || 'Player de vídeo'}
           </DialogTitle>
-          <div className="aspect-video">
+          <div className="aspect-[9/16] w-full">
             {selectedVideo && (
               <iframe
                 src={embedUrl}
