@@ -22,4 +22,4 @@ const analytics = isSupported().then(yes => yes ? getAnalytics(app) : null);
 const performance = isSupported().then(yes => yes ? getPerformance(app) : null);
 
 
-export { app, auth, analytics, performance };
+export { app, auth, analytics, performance, firebaseConfig };
