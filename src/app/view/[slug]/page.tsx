@@ -6,11 +6,11 @@ import { cn } from '@/lib/utils';
 
 const sections = {
   'liturgia-diaria': { url: 'https://cruzterrasanta.com.br/historias-de-santos/', title: 'Liturgia Diária' },
-  'santo-do-dia': { url: 'https://cruzterrasanta.com.br/lista-completa-de-santos-e-icones-catolicos/', title: 'Santo do Dia' },
+  'santo-do-dia': { url: 'https://cruzterrasanta.com.br/santos-e-icones-catolicos/', title: 'Santo do Dia' },
   'biblia-online': { url: 'https://cruzterrasanta.com.br/biblia-sagrada/livros', title: 'Bíblia Online' },
   'oracoes': { url: 'https://cruzterrasanta.com.br/oracao-terco-de-santo/', title: 'Orações' },
-  'todos-os-santos': { url: 'https://cruzterrasanta.com.br/santos-e-icones-catolicos/', title: 'Todos os Santos' },
-  'videoteca': { url: 'https://cruzterrasanta.com.br/videoteca/', title: 'Videoteca' },
+  'todos-os-santos': { url: 'https://cruzterrasanta.com.br/lista-completa-de-santos-e-icones-catolicos/', title: 'Todos os Santos' },
+  'videoteca': { url: 'https://www.youtube.com/playlist?list=PL4cm_aFcOm34IgzA4zbF9N7r5I4HpSOh5', title: 'Videoteca' },
 };
 
 type SectionPageProps = {
