@@ -20,7 +20,7 @@ export default function Home() {
       <main className="w-full max-w-sm mx-auto">
         <div className="grid grid-cols-3 gap-x-4 gap-y-8">
           <DashboardButton href="/view/versiculo-salmo-do-dia" icon={<ScrollText />} title="Versículo/Salmo do Dia" />
-          <DashboardButton href="/view/santo-do-dia" icon={<Shield />} title="Santo do Dia" />
+          <DashboardButton href="/view/santo-do-dia" icon={<Shield />} title="Santos do Mês" />
           <DashboardButton href="/chat" icon={<Sparkles />} title="Peça sua Oração" />
           
           <DashboardButton href="/view/biblia-online" icon={<BookMarked />} title="Bíblia Sagrada" />
