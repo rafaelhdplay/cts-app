@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { cn } from '@/lib/utils';
 
 const sections = {
-  'liturgia-diaria': { url: 'https://cruzterrasanta.com.br/historias-de-santos/', title: 'Liturgia Diária' },
+  'versiculo-salmo-do-dia': { url: 'https://cruzterrasanta.com.br/biblia-sagrada/versiculo-do-dia', title: 'Versículo/Salmo do Dia' },
   'santo-do-dia': { url: 'https://cruzterrasanta.com.br/santos-e-icones-catolicos/', title: 'Santo do Dia' },
   'biblia-online': { url: 'https://cruzterrasanta.com.br/biblia-sagrada/livros', title: 'Bíblia Online' },
   'oracoes': { url: 'https://cruzterrasanta.com.br/oracao-terco-de-santo/', title: 'Orações' },

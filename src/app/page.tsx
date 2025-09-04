@@ -3,7 +3,7 @@
 import { DashboardButton, DashboardButtonLink } from '@/components/DashboardButton';
 import { Logo } from '@/components/Logo';
 import { usePWA } from '@/hooks/usePWA';
-import { BookOpen, Users, PlaySquare, Heart, BookMarked, Shield, NotebookText, Sparkles, Download } from 'lucide-react';
+import { BookText, Users, PlaySquare, Heart, BookMarked, Shield, NotebookText, Sparkles, Download } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
 export default function Home() {
@@ -19,7 +19,7 @@ export default function Home() {
       </header>
       <main className="w-full max-w-sm mx-auto">
         <div className="grid grid-cols-3 gap-x-4 gap-y-8">
-          <DashboardButton href="/view/liturgia-diaria" icon={<BookOpen />} title="Liturgia Diária" />
+          <DashboardButton href="/view/versiculo-salmo-do-dia" icon={<BookText />} title="Versículo/Salmo do Dia" />
           <DashboardButton href="/view/santo-do-dia" icon={<Shield />} title="Santo do Dia" />
           <DashboardButton href="/chat" icon={<Sparkles />} title="Peça sua Oração" />
           
