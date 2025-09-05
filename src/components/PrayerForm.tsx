@@ -25,6 +25,11 @@ const prayerFormSchema = z.object({
 
 type PrayerFormValues = z.infer<typeof prayerFormSchema>;
 
+const defaultFormValues: PrayerFormValues = {
+  intention: '',
+  isAnonymous: false,
+};
+
 export function PrayerForm() {
   const [isLoading, setIsLoading] = useState(false);
   const { user } = useAuth();
@@ -32,10 +37,7 @@ export function PrayerForm() {
 
   const form = useForm<PrayerFormValues>({
     resolver: zodResolver(prayerFormSchema),
-    defaultValues: {
-      intention: '',
-      isAnonymous: false,
-    },
+    defaultValues: defaultFormValues,
   });
 
   const onSubmit = async (data: PrayerFormValues) => {
@@ -66,7 +68,7 @@ export function PrayerForm() {
         description: "Sua intenção foi adicionada ao mural. A comunidade já pode rezar por você.",
       });
 
-      form.reset();
+      form.reset(defaultFormValues);
     } catch (error) {
        toast({
         variant: "destructive",
