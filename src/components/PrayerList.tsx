@@ -2,10 +2,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { getPrayerRequests, PrayerRequest } from '@/lib/firestore';
+import { getPrayerRequests, PrayerRequest, deletePrayerRequest } from '@/lib/firestore';
 import { PrayerCard } from './PrayerCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useToast } from '@/hooks/use-toast';
 
 const PrayerListSkeleton = () => (
     <div className="space-y-4">
@@ -26,6 +27,7 @@ const PrayerListSkeleton = () => (
 export function PrayerList() {
     const [prayers, setPrayers] = useState<PrayerRequest[]>([]);
     const [isLoading, setIsLoading] = useState(true);
+    const { toast } = useToast();
 
     useEffect(() => {
         const unsubscribe = getPrayerRequests((fetchedPrayers) => {
@@ -39,6 +41,32 @@ export function PrayerList() {
         return () => unsubscribe();
     }, [isLoading]);
 
+    const handleDelete = async (id: string) => {
+        // Optimistic UI update
+        const originalPrayers = [...prayers];
+        setPrayers(prayers.filter(p => p.id !== id));
+
+        try {
+            await deletePrayerRequest(id);
+            toast({
+                title: "Excluído!",
+                description: "O pedido de oração foi removido com sucesso.",
+            });
+        } catch (error) {
+            // Revert on error
+            setPrayers(originalPrayers);
+            toast({
+                variant: "destructive",
+                title: "Erro",
+                description: "Não foi possível excluir o pedido. Tente novamente.",
+            });
+        }
+    };
+
+    const handleEdit = (prayer: PrayerRequest, newIntention: string) => {
+        // Implementar a lógica de edição aqui
+        console.log("Editando", prayer.id, "com nova intenção:", newIntention);
+    };
 
     if (isLoading) {
         return <PrayerListSkeleton />;
@@ -65,7 +93,11 @@ export function PrayerList() {
                     exit={{ opacity: 0, scale: 0.95 }}
                     transition={{ duration: 0.3, ease: 'easeOut' }}
                 >
-                    <PrayerCard prayer={prayer} />
+                    <PrayerCard 
+                        prayer={prayer}
+                        onDelete={handleDelete}
+                        onEdit={handleEdit}
+                    />
                 </motion.div>
             ))}
       </AnimatePresence>

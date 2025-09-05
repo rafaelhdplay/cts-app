@@ -117,6 +117,16 @@ export const updatePrayerRequestStatus = async (prayerId: string, status: 'aprov
     }
 };
 
+export const deletePrayerRequest = async (prayerId: string) => {
+    const prayerRef = doc(db, PRAYER_REQUESTS_COLLECTION, prayerId);
+    try {
+        await deleteDoc(prayerRef);
+    } catch (error) {
+        console.error(`Error deleting prayer request ${prayerId}: `, error);
+        throw new Error("Failed to delete prayer request.");
+    }
+}
+
 
 // --- Funções de Interação ---
 

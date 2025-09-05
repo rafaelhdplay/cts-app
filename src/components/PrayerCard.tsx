@@ -4,7 +4,7 @@
 import { PrayerRequest } from '@/lib/firestore';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { User } from 'lucide-react';
+import { User, Trash2, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -13,9 +13,22 @@ import { toggleAmen, togglePrayed } from '@/lib/firestore';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 interface PrayerCardProps {
   prayer: PrayerRequest;
+  onDelete: (id: string) => void;
+  onEdit: (prayer: PrayerRequest, newIntention: string) => void;
 }
 
 const TooltipNamesList = ({ names }: { names?: string[] }) => {
@@ -39,7 +52,7 @@ const TooltipNamesList = ({ names }: { names?: string[] }) => {
     );
 };
 
-export function PrayerCard({ prayer }: PrayerCardProps) {
+export function PrayerCard({ prayer, onEdit, onDelete }: PrayerCardProps) {
   const { user } = useAuth();
   const { toast } = useToast();
 
@@ -85,6 +98,7 @@ export function PrayerCard({ prayer }: PrayerCardProps) {
 
   const userHasPrayed = user && prayer.prayedBy?.includes(user.uid);
   const userHasAmened = user && prayer.amenBy?.includes(user.uid);
+  const isAdmin = user && user.email === 'cruzterrasanta@outlook.com';
 
   const renderAvatar = () => {
     if (prayer.userName === 'Cruz Terra Santa') {
@@ -105,6 +119,12 @@ export function PrayerCard({ prayer }: PrayerCardProps) {
       </Avatar>
     );
   };
+  
+  const handleEditClick = (event: React.MouseEvent) => {
+    event.stopPropagation();
+    // A lógica para abrir o dialog de edição será controlada pelo PrayerList
+    // que passará a oração a ser editada
+  }
 
   return (
     <Card className="bg-muted/50">
@@ -119,46 +139,75 @@ export function PrayerCard({ prayer }: PrayerCardProps) {
             <p className="text-sm text-card-foreground whitespace-pre-wrap">{prayer.intention}</p>
           </div>
         </div>
-        <div className="flex justify-end gap-2">
-            <TooltipProvider delayDuration={200}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                    <Button 
-                      variant={userHasPrayed ? "secondary" : "ghost"} 
-                      size="sm" 
-                      className={cn("transition-all", userHasPrayed && "text-blue-600 dark:text-blue-400")}
-                      onClick={() => handleInteraction('prayed')}
-                      disabled={!user}
-                    >
-                        Rezar por você 🙏
-                        <span className="ml-2 font-bold">{prayer.prayedCount || 0}</span>
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <TooltipNamesList names={prayer.prayedByNames} />
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+        <div className="flex justify-between items-center">
+            {isAdmin ? (
+                <div className="flex gap-2">
+                     <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                           <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-destructive">
+                                <Trash2 className="h-4 w-4 mr-1"/> Excluir
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                            <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                Esta ação não pode ser desfeita. Isso excluirá permanentemente o pedido de oração do mural da comunidade.
+                            </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => onDelete(prayer.id)} className="bg-destructive hover:bg-destructive/90">
+                                Sim, excluir
+                            </AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                    {/* O botão de editar será implementado em conjunto com o dialog */}
+                </div>
+            ) : <div />}
 
-            <TooltipProvider delayDuration={200}>
-               <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button 
-                    variant={userHasAmened ? "secondary" : "ghost"} 
-                    size="sm" 
-                    className={cn("transition-all", userHasAmened && "text-amber-600 dark:text-amber-500")}
-                    onClick={() => handleInteraction('amen')}
-                    disabled={!user}
-                  >
-                      Acender uma vela 🕯️
-                      <span className="ml-2 font-bold">{prayer.amenCount || 0}</span>
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <TooltipNamesList names={prayer.amenByNames} />
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            <div className="flex justify-end gap-2">
+                <TooltipProvider delayDuration={200}>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <Button 
+                        variant={userHasPrayed ? "secondary" : "ghost"} 
+                        size="sm" 
+                        className={cn("transition-all", userHasPrayed && "text-blue-600 dark:text-blue-400")}
+                        onClick={() => handleInteraction('prayed')}
+                        disabled={!user}
+                        >
+                            Rezar por você 🙏
+                            <span className="ml-2 font-bold">{prayer.prayedCount || 0}</span>
+                        </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                    <TooltipNamesList names={prayer.prayedByNames} />
+                    </TooltipContent>
+                </Tooltip>
+                </TooltipProvider>
+
+                <TooltipProvider delayDuration={200}>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                    <Button 
+                        variant={userHasAmened ? "secondary" : "ghost"} 
+                        size="sm" 
+                        className={cn("transition-all", userHasAmened && "text-amber-600 dark:text-amber-500")}
+                        onClick={() => handleInteraction('amen')}
+                        disabled={!user}
+                    >
+                        Acender uma vela 🕯️
+                        <span className="ml-2 font-bold">{prayer.amenCount || 0}</span>
+                    </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                    <TooltipNamesList names={prayer.amenByNames} />
+                    </TooltipContent>
+                </Tooltip>
+                </TooltipProvider>
+            </div>
         </div>
       </CardContent>
     </Card>
