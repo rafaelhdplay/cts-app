@@ -28,10 +28,12 @@ export default function LoginPage() {
     } catch (err: any) {
       if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
         setError('E-mail ou senha inválidos.');
+        // Não logamos o erro no console aqui, pois é um erro esperado de input do usuário.
       } else {
+        // Para outros erros inesperados, logamos para depuração.
         setError('Ocorreu um erro. Tente novamente.');
+        console.error(err);
       }
-      console.error(err);
     } finally {
       setIsLoading(false);
     }
