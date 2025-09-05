@@ -9,6 +9,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useState } from 'react';
+import { PrayerForm } from '@/components/PrayerForm';
 
 
 const LoginRequired = () => {
@@ -121,7 +122,8 @@ export default function CommunityPage() {
                     <TabsTrigger value="gracas">Mural de Graças</TabsTrigger>
                 </TabsList>
             </div>
-            <TabsContent value="intencoes" className="flex-1 overflow-y-auto p-4">
+            <TabsContent value="intencoes" className="flex-1 overflow-y-auto p-4 space-y-6">
+              <PrayerForm />
               <div className="text-center text-muted-foreground">
                 <p>(Em breve) Aqui você verá os pedidos de oração da comunidade.</p>
               </div>
