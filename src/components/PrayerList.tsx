@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { getPrayerRequests, PrayerRequest, deletePrayerRequest } from '@/lib/firestore';
+import { getPrayerRequests, PrayerRequest, deletePrayerRequest, updatePrayerIntention } from '@/lib/firestore';
 import { PrayerCard } from './PrayerCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -63,9 +63,34 @@ export function PrayerList() {
         }
     };
 
-    const handleEdit = (prayer: PrayerRequest, newIntention: string) => {
-        // Implementar a lógica de edição aqui
-        console.log("Editando", prayer.id, "com nova intenção:", newIntention);
+    const handleEdit = async (prayer: PrayerRequest) => {
+        const newIntention = prompt("Edite a intenção:", prayer.intention);
+        
+        if (newIntention === null || newIntention.trim() === "" || newIntention === prayer.intention) {
+            // User cancelled, entered empty text, or didn't change the text
+            return;
+        }
+
+        const originalPrayers = [...prayers];
+        const updatedPrayers = prayers.map(p => 
+            p.id === prayer.id ? { ...p, intention: newIntention } : p
+        );
+        setPrayers(updatedPrayers);
+
+        try {
+            await updatePrayerIntention(prayer.id, newIntention);
+            toast({
+                title: "Atualizado!",
+                description: "O pedido de oração foi editado com sucesso.",
+            });
+        } catch (error) {
+            setPrayers(originalPrayers);
+            toast({
+                variant: "destructive",
+                title: "Erro",
+                description: "Não foi possível editar o pedido. Tente novamente.",
+            });
+        }
     };
 
     if (isLoading) {

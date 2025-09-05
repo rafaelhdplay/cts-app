@@ -28,7 +28,7 @@ import {
 interface PrayerCardProps {
   prayer: PrayerRequest;
   onDelete: (id: string) => void;
-  onEdit: (prayer: PrayerRequest, newIntention: string) => void;
+  onEdit: (prayer: PrayerRequest) => void;
 }
 
 const TooltipNamesList = ({ names }: { names?: string[] }) => {
@@ -122,8 +122,7 @@ export function PrayerCard({ prayer, onEdit, onDelete }: PrayerCardProps) {
   
   const handleEditClick = (event: React.MouseEvent) => {
     event.stopPropagation();
-    // A lógica para abrir o dialog de edição será controlada pelo PrayerList
-    // que passará a oração a ser editada
+    onEdit(prayer);
   }
 
   return (
@@ -140,33 +139,6 @@ export function PrayerCard({ prayer, onEdit, onDelete }: PrayerCardProps) {
           </div>
         </div>
         <div className="flex justify-between items-center">
-            {isAdmin ? (
-                <div className="flex gap-2">
-                     <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                           <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-destructive">
-                                <Trash2 className="h-4 w-4 mr-1"/> Excluir
-                            </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                            <AlertDialogHeader>
-                            <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                                Esta ação não pode ser desfeita. Isso excluirá permanentemente o pedido de oração do mural da comunidade.
-                            </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => onDelete(prayer.id)} className="bg-destructive hover:bg-destructive/90">
-                                Sim, excluir
-                            </AlertDialogAction>
-                            </AlertDialogFooter>
-                        </AlertDialogContent>
-                    </AlertDialog>
-                    {/* O botão de editar será implementado em conjunto com o dialog */}
-                </div>
-            ) : <div />}
-
             <div className="flex justify-end gap-2">
                 <TooltipProvider delayDuration={200}>
                 <Tooltip>
@@ -208,6 +180,35 @@ export function PrayerCard({ prayer, onEdit, onDelete }: PrayerCardProps) {
                 </Tooltip>
                 </TooltipProvider>
             </div>
+
+            {isAdmin && (
+                <div className="flex gap-2">
+                     <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-primary" onClick={handleEditClick}>
+                        <Pencil className="h-4 w-4 mr-1"/> Editar
+                    </Button>
+                     <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                           <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-destructive">
+                                <Trash2 className="h-4 w-4 mr-1"/> Excluir
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                            <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                Esta ação não pode ser desfeita. Isso excluirá permanentemente o pedido de oração do mural da comunidade.
+                            </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => onDelete(prayer.id)} className="bg-destructive hover:bg-destructive/90">
+                                Sim, excluir
+                            </AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                </div>
+            )}
         </div>
       </CardContent>
     </Card>

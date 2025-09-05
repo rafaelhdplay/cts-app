@@ -25,7 +25,7 @@ export interface PrayerRequest {
     prayedByNames?: string[];
 }
 
-export const addPrayerRequest = async (prayer: Omit<PrayerRequest, 'id' | 'createdAt' | 'amenCount' | 'prayedCount' | 'amenBy' | 'prayedBy' | 'status' | 'amenByNames' | 'prayedByNames'>, userEmail: string) => {
+export const addPrayerRequest = async (prayer: Omit<PrayerRequest, 'id' | 'createdAt' | 'amenCount' | 'prayedCount' | 'amenBy' | 'prayedBy' | 'status' | 'amenByNames' | 'prayedByNames'>, userEmail: string | null) => {
     try {
         const status = userEmail === ADMIN_EMAIL ? 'aprovado' : 'pendente';
 
@@ -49,7 +49,6 @@ export const addPrayerRequest = async (prayer: Omit<PrayerRequest, 'id' | 'creat
 
 
 export const getPrayerRequests = (callback: (prayers: PrayerRequest[]) => void) => {
-    // Apenas busca pedidos aprovados
     const q = query(
         collection(db, PRAYER_REQUESTS_COLLECTION), 
         where('status', '==', 'aprovado'), 
@@ -105,10 +104,8 @@ export const updatePrayerRequestStatus = async (prayerId: string, status: 'aprov
     const prayerRef = doc(db, PRAYER_REQUESTS_COLLECTION, prayerId);
     try {
         if (status === 'rejeitado') {
-            // Se for rejeitado, simplesmente deletamos o documento.
             await deleteDoc(prayerRef);
         } else {
-            // Se for aprovado, atualizamos o status.
             await updateDoc(prayerRef, { status: status });
         }
     } catch (error) {
@@ -126,6 +123,16 @@ export const deletePrayerRequest = async (prayerId: string) => {
         throw new Error("Failed to delete prayer request.");
     }
 }
+
+export const updatePrayerIntention = async (prayerId: string, newIntention: string) => {
+    const prayerRef = doc(db, PRAYER_REQUESTS_COLLECTION, prayerId);
+    try {
+        await updateDoc(prayerRef, { intention: newIntention });
+    } catch (error) {
+        console.error(`Error updating prayer intention for ${prayerId}: `, error);
+        throw new Error("Failed to update prayer intention.");
+    }
+};
 
 
 // --- Funções de Interação ---
