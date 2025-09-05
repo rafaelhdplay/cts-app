@@ -31,6 +31,8 @@ const defaultFormValues: PrayerFormValues = {
   isAnonymous: false,
 };
 
+const ADMIN_EMAIL = 'cruzterrasanta@outlook.com';
+
 export function PrayerForm() {
   const [isLoading, setIsLoading] = useState(false);
   const { user } = useAuth();
@@ -54,8 +56,13 @@ export function PrayerForm() {
     setIsLoading(true);
     
     try {
-      const userName = data.isAnonymous ? 'Anônimo' : user.displayName || 'Anônimo';
+      let userName = data.isAnonymous ? 'Anônimo' : user.displayName || 'Anônimo';
       const userPhotoURL = data.isAnonymous ? '' : user.photoURL || '';
+
+      // Adiciona uma verificação para o usuário administrador
+      if (user.email === ADMIN_EMAIL && !data.isAnonymous) {
+        userName = 'Cruz Terra Santa';
+      }
 
       await addPrayerRequest({
         userId: user.uid,
