@@ -15,7 +15,7 @@ export default function Home() {
       <header className="w-full max-w-4xl mb-12 mt-4 relative">
         <Logo />
         <div className="absolute top-0 right-0 flex items-center gap-2">
-          <UserMenu />
+          {/* <UserMenu /> */}
           <ThemeToggle />
         </div>
       </header>
@@ -30,7 +30,6 @@ export default function Home() {
           <DashboardButton href="/videos" icon={<PlaySquare />} title="Videoteca" />
 
           <DashboardButton href="/view/oracoes" icon={<NotebookText />} title="Livro de Orações" />
-          <DashboardButton href="/comunidade" icon={<Users />} title="Comunidade" />
           
           {!isStandalone && (
             <DashboardButton href="/install" icon={<Download />} title="Instalar Aplicativo (APP)" />
