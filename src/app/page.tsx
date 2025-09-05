@@ -3,7 +3,7 @@
 import { DashboardButton, DashboardButtonLink } from '@/components/DashboardButton';
 import { Logo } from '@/components/Logo';
 import { usePWA } from '@/hooks/usePWA';
-import { ScrollText, Users, PlaySquare, Heart, BookMarked, Shield, NotebookText, Sparkles, Download, MessageCircleHeart } from 'lucide-react';
+import { ScrollText, Users, PlaySquare, Heart, BookMarked, Shield, NotebookText, Sparkles, Download } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { UserMenu } from '@/components/UserMenu';
 
@@ -23,16 +23,16 @@ export default function Home() {
         <div className="grid grid-cols-3 gap-x-4 gap-y-8">
           <DashboardButton href="/view/versiculo-salmo-do-dia" icon={<ScrollText />} title="Versículo/Salmo do Dia" />
           <DashboardButton href="/view/santo-do-dia" icon={<Shield />} title="Santos do Mês" />
-          <DashboardButton href="/comunidade" icon={<MessageCircleHeart />} title="Comunidade" />
+          <DashboardButton href="/chat" icon={<Sparkles />} title="Peça sua Oração" />
           
           <DashboardButton href="/view/biblia-online" icon={<BookMarked />} title="Bíblia Sagrada" />
-          <DashboardButton href="/chat" icon={<Sparkles />} title="Peça sua Oração" />
           <DashboardButton href="/view/todos-os-santos" icon={<Users />} title="Todos os Santos" />
-
           <DashboardButton href="/videos" icon={<PlaySquare />} title="Videoteca" />
+          
           {!isStandalone && (
             <DashboardButton href="/install" icon={<Download />} title="Instalar Aplicativo (APP)" />
           )}
+
           <DashboardButtonLink
             href="https://biolivre.com.br/cruzterrasanta"
             icon={<Heart />}
