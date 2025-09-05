@@ -182,14 +182,14 @@ export function PrayerCard({ prayer, onEdit, onDelete }: PrayerCardProps) {
             </div>
 
             {isAdmin && (
-                <div className="flex gap-2">
-                     <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-primary" onClick={handleEditClick}>
-                        <Pencil className="h-4 w-4 mr-1"/> Editar
+                <div className="flex gap-1">
+                     <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary h-8 w-8" onClick={handleEditClick}>
+                        <Pencil className="h-4 w-4"/>
                     </Button>
                      <AlertDialog>
                         <AlertDialogTrigger asChild>
-                           <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-destructive">
-                                <Trash2 className="h-4 w-4 mr-1"/> Excluir
+                           <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive h-8 w-8">
+                                <Trash2 className="h-4 w-4"/>
                             </Button>
                         </AlertDialogTrigger>
                         <AlertDialogContent>
