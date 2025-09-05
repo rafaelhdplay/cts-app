@@ -16,6 +16,7 @@ import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 const ModerationCard = ({
   prayer,
@@ -66,6 +67,7 @@ const ModerationCard = ({
           <Button
             size="sm"
             variant="outline"
+            className="btn-reject"
             onClick={() => onAction(prayer.id, 'rejeitado')}
             disabled={isProcessing}
           >
@@ -76,7 +78,7 @@ const ModerationCard = ({
             size="sm"
             onClick={() => onAction(prayer.id, 'aprovado')}
             disabled={isProcessing}
-            className="bg-green-600 hover:bg-green-700 text-white"
+            className="btn-approve"
           >
             <Check className="mr-2 h-4 w-4" />
             Aprovar

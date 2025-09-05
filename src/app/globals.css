@@ -74,3 +74,12 @@
     @apply bg-background text-foreground;
   }
 }
+
+@layer components {
+  .btn-approve {
+      @apply bg-green-600 text-white hover:bg-green-700;
+  }
+  .btn-reject {
+      @apply bg-destructive text-destructive-foreground hover:bg-destructive/90;
+  }
+}
