@@ -50,7 +50,7 @@ export const addPrayerRequest = async (prayer: Omit<PrayerRequest, 'id' | 'creat
 export const getPrayerRequests = (callback: (prayers: PrayerRequest[]) => void) => {
     // Apenas busca pedidos aprovados
     const q = query(
-        collection(db, PRAYER_REQUESTS_COLlection), 
+        collection(db, PRAYER_REQUESTS_COLLECTION), 
         where('status', '==', 'aprovado'), 
         orderBy('createdAt', 'desc')
     );
