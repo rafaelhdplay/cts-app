@@ -7,6 +7,19 @@ import { PrayerCard } from './PrayerCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useToast } from '@/hooks/use-toast';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Button } from './ui/button';
+import { Textarea } from './ui/textarea';
+import { Loader2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { Label } from './ui/label';
 
 const PrayerListSkeleton = () => (
     <div className="space-y-4">
@@ -23,11 +36,17 @@ const PrayerListSkeleton = () => (
     </div>
 );
 
+const MAX_PRAYER_LENGTH = 500;
 
 export function PrayerList() {
     const [prayers, setPrayers] = useState<PrayerRequest[]>([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [editingPrayer, setEditingPrayer] = useState<PrayerRequest | null>(null);
+    const [editedIntention, setEditedIntention] = useState('');
+    const [isUpdating, setIsUpdating] = useState(false);
     const { toast } = useToast();
+    
+    const characterCount = editedIntention?.length || 0;
 
     useEffect(() => {
         const unsubscribe = getPrayerRequests((fetchedPrayers) => {
@@ -62,36 +81,41 @@ export function PrayerList() {
             });
         }
     };
+    
+    const openEditDialog = (prayer: PrayerRequest) => {
+        setEditingPrayer(prayer);
+        setEditedIntention(prayer.intention);
+    };
 
-    const handleEdit = async (prayer: PrayerRequest) => {
-        const newIntention = prompt("Edite a intenção:", prayer.intention);
-        
-        if (newIntention === null || newIntention.trim() === "" || newIntention === prayer.intention) {
-            // User cancelled, entered empty text, or didn't change the text
-            return;
-        }
+    const handleUpdate = async () => {
+        if (!editingPrayer || !editedIntention.trim()) return;
 
+        setIsUpdating(true);
         const originalPrayers = [...prayers];
         const updatedPrayers = prayers.map(p => 
-            p.id === prayer.id ? { ...p, intention: newIntention } : p
+            p.id === editingPrayer.id ? { ...p, intention: editedIntention } : p
         );
         setPrayers(updatedPrayers);
-
+        
         try {
-            await updatePrayerIntention(prayer.id, newIntention);
+            await updatePrayerIntention(editingPrayer.id, editedIntention);
             toast({
                 title: "Atualizado!",
                 description: "O pedido de oração foi editado com sucesso.",
             });
         } catch (error) {
-            setPrayers(originalPrayers);
+             setPrayers(originalPrayers);
             toast({
                 variant: "destructive",
                 title: "Erro",
                 description: "Não foi possível editar o pedido. Tente novamente.",
             });
+        } finally {
+            setIsUpdating(false);
+            setEditingPrayer(null);
         }
     };
+
 
     if (isLoading) {
         return <PrayerListSkeleton />;
@@ -107,6 +131,7 @@ export function PrayerList() {
     }
     
   return (
+    <>
     <div className="space-y-4">
        <AnimatePresence>
             {prayers.map((prayer) => (
@@ -121,11 +146,47 @@ export function PrayerList() {
                     <PrayerCard 
                         prayer={prayer}
                         onDelete={handleDelete}
-                        onEdit={handleEdit}
+                        onEdit={openEditDialog}
                     />
                 </motion.div>
             ))}
       </AnimatePresence>
     </div>
+
+    <Dialog open={!!editingPrayer} onOpenChange={(isOpen) => !isOpen && setEditingPrayer(null)}>
+        <DialogContent>
+            <DialogHeader>
+                <DialogTitle>Editar Intenção</DialogTitle>
+                <DialogDescription>
+                    Faça as alterações necessárias no pedido de oração abaixo.
+                </DialogDescription>
+            </DialogHeader>
+            <div className="py-4 space-y-2">
+                <Label htmlFor="edit-intention" className="sr-only">Intenção</Label>
+                <Textarea
+                    id="edit-intention"
+                    value={editedIntention}
+                    onChange={(e) => setEditedIntention(e.target.value)}
+                    className="min-h-[120px]"
+                    maxLength={MAX_PRAYER_LENGTH}
+                    disabled={isUpdating}
+                />
+                 <span className={cn(
+                      "text-xs ml-auto block text-right",
+                      characterCount > MAX_PRAYER_LENGTH ? "text-destructive" : "text-muted-foreground"
+                    )}>
+                      {characterCount}/{MAX_PRAYER_LENGTH}
+                </span>
+            </div>
+            <DialogFooter>
+                <Button variant="outline" onClick={() => setEditingPrayer(null)} disabled={isUpdating}>Cancelar</Button>
+                <Button onClick={handleUpdate} disabled={isUpdating || !editedIntention.trim() || editedIntention === editingPrayer?.intention}>
+                   {isUpdating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                   Salvar Alterações
+                </Button>
+            </DialogFooter>
+        </DialogContent>
+    </Dialog>
+    </>
   );
 }
