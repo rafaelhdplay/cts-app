@@ -5,6 +5,7 @@ import { Logo } from '@/components/Logo';
 import { usePWA } from '@/hooks/usePWA';
 import { ScrollText, Users, PlaySquare, Heart, BookMarked, Shield, NotebookText, Sparkles, Download } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { UserMenu } from '@/components/UserMenu';
 
 export default function Home() {
   const { isStandalone } = usePWA();
@@ -13,7 +14,8 @@ export default function Home() {
     <div className="flex flex-col items-center min-h-screen bg-background text-foreground p-4 sm:p-6">
       <header className="w-full max-w-4xl mb-12 mt-4 relative">
         <Logo />
-        <div className="absolute top-0 right-0">
+        <div className="absolute top-0 right-0 flex items-center gap-2">
+          <UserMenu />
           <ThemeToggle />
         </div>
       </header>

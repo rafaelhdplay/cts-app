@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { PWABootstrap } from '@/components/PWABootstrap';
 import { FirebaseAnalytics } from '@/components/FirebaseAnalytics';
+import { AuthProvider } from '@/hooks/useAuth';
 
 
 const APP_NAME = "Cruz Terra Santa";
@@ -52,15 +53,17 @@ export default function RootLayout({
       <body className={cn('font-body antialiased')}>
         <PWABootstrap />
         <FirebaseAnalytics />
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
-          {children}
-          <Toaster />
-        </ThemeProvider>
+        <AuthProvider>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            enableSystem
+            disableTransitionOnChange
+          >
+            {children}
+            <Toaster />
+          </ThemeProvider>
+        </AuthProvider>
       </body>
     </html>
   );
