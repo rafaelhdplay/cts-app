@@ -10,6 +10,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { addPrayerRequest } from '@/lib/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 const prayerFormSchema = z.object({
   intention: z
@@ -23,6 +25,7 @@ type PrayerFormValues = z.infer<typeof prayerFormSchema>;
 export function PrayerForm() {
   const [isLoading, setIsLoading] = useState(false);
   const { user } = useAuth();
+  const { toast } = useToast();
 
   const form = useForm<PrayerFormValues>({
     resolver: zodResolver(prayerFormSchema),
@@ -33,20 +36,35 @@ export function PrayerForm() {
 
   const onSubmit = async (data: PrayerFormValues) => {
     if (!user) {
-      // This should not happen if the component is rendered, but it's a good safeguard.
       form.setError('root', { message: 'Você precisa estar logado para enviar um pedido.' });
       return;
     }
 
     setIsLoading(true);
-    console.log('Enviando pedido:', data.intention, 'por', user.displayName);
     
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1500));
+    try {
+      await addPrayerRequest({
+        userId: user.uid,
+        userName: user.displayName || 'Anônimo',
+        userPhotoURL: user.photoURL || '',
+        intention: data.intention,
+      });
+      
+      toast({
+        title: "Pedido Enviado!",
+        description: "Sua intenção foi adicionada ao mural. A comunidade já pode rezar por você.",
+      });
 
-    setIsLoading(false);
-    form.reset();
-    // Here we will eventually call the function to save to Firestore
+      form.reset();
+    } catch (error) {
+       toast({
+        variant: "destructive",
+        title: "Erro ao Enviar",
+        description: "Não foi possível salvar seu pedido. Tente novamente.",
+      });
+    } finally {
+        setIsLoading(false);
+    }
   };
 
   return (
