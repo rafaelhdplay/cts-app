@@ -15,12 +15,15 @@ import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { addPrayerRequest } from '@/lib/firestore';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
+
+const MAX_PRAYER_LENGTH = 500;
 
 const prayerFormSchema = z.object({
   intention: z
     .string()
     .min(10, { message: 'Seu pedido deve ter pelo menos 10 caracteres.' })
-    .max(500, { message: 'Seu pedido não pode exceder 500 caracteres.' }),
+    .max(MAX_PRAYER_LENGTH, { message: `Seu pedido não pode exceder ${MAX_PRAYER_LENGTH} caracteres.` }),
   isAnonymous: z.boolean().default(false),
 });
 
@@ -41,7 +44,11 @@ export function PrayerForm() {
   const form = useForm<PrayerFormValues>({
     resolver: zodResolver(prayerFormSchema),
     defaultValues: defaultFormValues,
+    mode: 'onChange',
   });
+  
+  const intentionValue = form.watch('intention');
+  const characterCount = intentionValue?.length || 0;
 
   const onSubmit = async (data: PrayerFormValues) => {
     if (!user || !user.email) {
@@ -116,9 +123,18 @@ export function PrayerForm() {
                       placeholder="Escreva aqui seu pedido de oração, sua súplica ou agradecimento..."
                       {...field}
                       disabled={isLoading}
+                      maxLength={MAX_PRAYER_LENGTH}
                     />
                   </FormControl>
-                  <FormMessage />
+                   <div className="flex justify-between items-start">
+                    <FormMessage />
+                    <span className={cn(
+                      "text-xs ml-auto",
+                      characterCount > MAX_PRAYER_LENGTH ? "text-destructive" : "text-muted-foreground"
+                    )}>
+                      {characterCount}/{MAX_PRAYER_LENGTH}
+                    </span>
+                  </div>
                 </FormItem>
               )}
             />
