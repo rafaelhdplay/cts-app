@@ -20,9 +20,11 @@ export interface PrayerRequest {
     prayedCount: number;
     amenBy: string[];
     prayedBy: string[];
+    amenByNames?: string[]; // Novo campo
+    prayedByNames?: string[]; // Novo campo
 }
 
-export const addPrayerRequest = async (prayer: Omit<PrayerRequest, 'id' | 'createdAt' | 'amenCount' | 'prayedCount' | 'amenBy' | 'prayedBy' | 'status'>, userEmail: string) => {
+export const addPrayerRequest = async (prayer: Omit<PrayerRequest, 'id' | 'createdAt' | 'amenCount' | 'prayedCount' | 'amenBy' | 'prayedBy' | 'status' | 'amenByNames' | 'prayedByNames'>, userEmail: string) => {
     try {
         const status = userEmail === ADMIN_EMAIL ? 'aprovado' : 'pendente';
 
@@ -34,6 +36,8 @@ export const addPrayerRequest = async (prayer: Omit<PrayerRequest, 'id' | 'creat
             prayedCount: 0,
             amenBy: [],
             prayedBy: [],
+            amenByNames: [],
+            prayedByNames: [],
         });
         return docRef.id;
     } catch (error) {
@@ -115,8 +119,8 @@ export const updatePrayerRequestStatus = async (prayerId: string, status: 'aprov
 
 // --- Funções de Interação ---
 
-const toggleInteraction = async (prayerId: string, userId: string, field: 'amen' | 'prayed') => {
-    if (!userId) {
+const toggleInteraction = async (prayerId: string, user: { uid: string; displayName: string }, field: 'amen' | 'prayed') => {
+    if (!user || !user.uid) {
         console.log("Usuário não logado, não pode interagir.");
         return;
     }
@@ -132,17 +136,21 @@ const toggleInteraction = async (prayerId: string, userId: string, field: 'amen'
         const prayerData = prayerSnap.data() as PrayerRequest;
         const fieldBy = field === 'amen' ? 'amenBy' : 'prayedBy';
         const fieldCount = field === 'amen' ? 'amenCount' : 'prayedCount';
+        const fieldByNames = field === 'amen' ? 'amenByNames' : 'prayedByNames';
 
-        const alreadyInteracted = prayerData[fieldBy]?.includes(userId);
+        const alreadyInteracted = prayerData[fieldBy]?.includes(user.uid);
+        const userName = user.displayName || 'Anônimo';
 
         if (alreadyInteracted) {
             await updateDoc(prayerRef, {
-                [fieldBy]: arrayRemove(userId),
+                [fieldBy]: arrayRemove(user.uid),
+                [fieldByNames]: arrayRemove(userName),
                 [fieldCount]: increment(-1),
             });
         } else {
             await updateDoc(prayerRef, {
-                [fieldBy]: arrayUnion(userId),
+                [fieldBy]: arrayUnion(user.uid),
+                [fieldByNames]: arrayUnion(userName),
                 [fieldCount]: increment(1),
             });
         }
@@ -152,10 +160,10 @@ const toggleInteraction = async (prayerId: string, userId: string, field: 'amen'
     }
 };
 
-export const toggleAmen = (prayerId: string, userId: string) => {
-    return toggleInteraction(prayerId, userId, 'amen');
+export const toggleAmen = (prayerId: string, user: { uid: string; displayName: string }) => {
+    return toggleInteraction(prayerId, user, 'amen');
 };
 
-export const togglePrayed = (prayerId: string, userId: string) => {
-    return toggleInteraction(prayerId, userId, 'prayed');
+export const togglePrayed = (prayerId: string, user: { uid: string; displayName: string }) => {
+    return toggleInteraction(prayerId, user, 'prayed');
 };

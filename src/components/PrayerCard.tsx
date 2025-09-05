@@ -12,11 +12,35 @@ import { useAuth } from '@/hooks/useAuth';
 import { toggleAmen, togglePrayed } from '@/lib/firestore';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
-import Image from 'next/image';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface PrayerCardProps {
   prayer: PrayerRequest;
 }
+
+const TooltipNamesList = ({ names }: { names?: string[] }) => {
+    if (!names || names.length === 0) {
+        return <p>Ninguém interagiu ainda.</p>;
+    }
+    const displayNames = names.slice(0, 10);
+    const remainingCount = names.length - displayNames.length;
+
+    return (
+        <div>
+            <p className="font-bold mb-2">Interagiram:</p>
+            <ul className="list-disc list-inside">
+                {displayNames.map((name, index) => (
+                    <li key={index} className="text-sm">{name}</li>
+                ))}
+            </ul>
+            {remainingCount > 0 && (
+                <p className="text-xs text-muted-foreground mt-2">
+                    e mais {remainingCount} {remainingCount === 1 ? 'pessoa' : 'pessoas'}...
+                </p>
+            )}
+        </div>
+    );
+};
 
 export function PrayerCard({ prayer }: PrayerCardProps) {
   const { user } = useAuth();
@@ -48,10 +72,11 @@ export function PrayerCard({ prayer }: PrayerCardProps) {
     }
 
     try {
+      const userData = { uid: user.uid, displayName: user.displayName || 'Anônimo' };
       if (type === 'amen') {
-        await toggleAmen(prayer.id, user.uid);
+        await toggleAmen(prayer.id, userData);
       } else {
-        await togglePrayed(prayer.id, user.uid);
+        await togglePrayed(prayer.id, userData);
       }
     } catch (error) {
       toast({
@@ -99,24 +124,43 @@ export function PrayerCard({ prayer }: PrayerCardProps) {
           </div>
         </div>
         <div className="flex justify-end gap-2">
-            <Button 
-              variant={userHasPrayed ? "secondary" : "ghost"} 
-              size="sm" 
-              className={cn("text-muted-foreground transition-all", userHasPrayed && "text-blue-600 dark:text-blue-400")}
-              onClick={() => handleInteraction('prayed')}
-            >
-                Rezando por você 🙏
-                <span className="ml-2 font-bold">{prayer.prayedCount || 0}</span>
-            </Button>
-            <Button 
-              variant={userHasAmened ? "secondary" : "ghost"} 
-              size="sm" 
-              className={cn("text-muted-foreground transition-all", userHasAmened && "text-amber-600 dark:text-amber-500")}
-              onClick={() => handleInteraction('amen')}
-            >
-                Acender uma vela 🕯️
-                <span className="ml-2 font-bold">{prayer.amenCount || 0}</span>
-            </Button>
+            <TooltipProvider delayDuration={200}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                    <Button 
+                      variant={userHasPrayed ? "secondary" : "ghost"} 
+                      size="sm" 
+                      className={cn("transition-all", userHasPrayed && "text-blue-600 dark:text-blue-400")}
+                      onClick={() => handleInteraction('prayed')}
+                    >
+                        Rezar por você 🙏
+                        <span className="ml-2 font-bold">{prayer.prayedCount || 0}</span>
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <TooltipNamesList names={prayer.prayedByNames} />
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+
+            <TooltipProvider delayDuration={200}>
+               <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button 
+                    variant={userHasAmened ? "secondary" : "ghost"} 
+                    size="sm" 
+                    className={cn("transition-all", userHasAmened && "text-amber-600 dark:text-amber-500")}
+                    onClick={() => handleInteraction('amen')}
+                  >
+                      Acender uma vela 🕯️
+                      <span className="ml-2 font-bold">{prayer.amenCount || 0}</span>
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <TooltipNamesList names={prayer.amenByNames} />
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
         </div>
       </CardContent>
     </Card>
