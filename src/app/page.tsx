@@ -28,6 +28,9 @@ export default function Home() {
           <DashboardButton href="/view/biblia-online" icon={<BookMarked />} title="Bíblia Sagrada" />
           <DashboardButton href="/view/todos-os-santos" icon={<Users />} title="Todos os Santos" />
           <DashboardButton href="/videos" icon={<PlaySquare />} title="Videoteca" />
+
+          <DashboardButton href="/view/oracoes" icon={<NotebookText />} title="Livro de Orações" />
+          <DashboardButton href="/comunidade" icon={<Users />} title="Comunidade" />
           
           {!isStandalone && (
             <DashboardButton href="/install" icon={<Download />} title="Instalar Aplicativo (APP)" />
