@@ -12,6 +12,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { toggleAmen, togglePrayed } from '@/lib/firestore';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import Image from 'next/image';
 
 interface PrayerCardProps {
   prayer: PrayerRequest;
@@ -67,8 +68,9 @@ export function PrayerCard({ prayer }: PrayerCardProps) {
   const renderAvatar = () => {
     if (prayer.userName === 'Cruz Terra Santa') {
       return (
-        <Avatar className="w-10 h-10 border bg-muted flex items-center justify-center">
-            <Hand className="h-6 w-6 text-primary" />
+        <Avatar className="w-10 h-10 border bg-muted">
+            <AvatarImage src="/icons/apple-touch-icon.png" alt="Cruz Terra Santa" />
+            <AvatarFallback>CTS</AvatarFallback>
         </Avatar>
       );
     }
