@@ -4,7 +4,7 @@
 import { PrayerRequest } from '@/lib/firestore';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { User, Heart, Hand } from 'lucide-react';
+import { User, HandsPraying, FlameKindling } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -104,8 +104,9 @@ export function PrayerCard({ prayer }: PrayerCardProps) {
               size="sm" 
               className="text-muted-foreground"
               onClick={() => handleInteraction('prayed')}
+              title="Rezei por você"
             >
-                <Hand className={cn("mr-2 h-4 w-4", userHasPrayed && "text-primary fill-primary/20")} />
+                <HandsPraying className={cn("mr-2 h-4 w-4", userHasPrayed && "text-blue-500 fill-blue-500/20")} />
                 {prayer.prayedCount || 0}
             </Button>
             <Button 
@@ -113,8 +114,9 @@ export function PrayerCard({ prayer }: PrayerCardProps) {
               size="sm" 
               className="text-muted-foreground"
               onClick={() => handleInteraction('amen')}
+              title="Acender uma vela"
             >
-                <Heart className={cn("mr-2 h-4 w-4", userHasAmened && "text-destructive fill-destructive/20")} />
+                <FlameKindling className={cn("mr-2 h-4 w-4", userHasAmened && "text-primary fill-primary/20")} />
                 {prayer.amenCount || 0}
             </Button>
         </div>
@@ -122,3 +124,4 @@ export function PrayerCard({ prayer }: PrayerCardProps) {
     </Card>
   );
 }
+
