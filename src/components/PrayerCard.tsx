@@ -18,23 +18,22 @@ interface PrayerCardProps {
   prayer: PrayerRequest;
 }
 
+const ADMIN_EMAIL = 'cruzterrasanta@outlook.com';
+
 const TooltipNamesList = ({ names }: { names?: string[] }) => {
     if (!names || names.length === 0) {
-        return <p>Ninguém interagiu ainda.</p>;
+        return <p className="text-xs">Ninguém interagiu ainda.</p>;
     }
     const displayNames = names.slice(0, 10);
     const remainingCount = names.length - displayNames.length;
 
     return (
         <div>
-            <p className="font-bold mb-2">Interagiram:</p>
-            <ul className="list-disc list-inside">
-                {displayNames.map((name, index) => (
-                    <li key={index} className="text-sm">{name}</li>
-                ))}
-            </ul>
+            {displayNames.map((name, index) => (
+                <p key={index} className="text-xs leading-snug">{name}</p>
+            ))}
             {remainingCount > 0 && (
-                <p className="text-xs text-muted-foreground mt-2">
+                <p className="text-xs leading-snug text-muted-foreground mt-1">
                     e mais {remainingCount} {remainingCount === 1 ? 'pessoa' : 'pessoas'}...
                 </p>
             )}
@@ -72,7 +71,13 @@ export function PrayerCard({ prayer }: PrayerCardProps) {
     }
 
     try {
-      const userData = { uid: user.uid, displayName: user.displayName || 'Anônimo' };
+      let displayName = user.displayName || 'Anônimo';
+      if (user.email === ADMIN_EMAIL) {
+          displayName = 'Cruz Terra Santa';
+      }
+      
+      const userData = { uid: user.uid, displayName: displayName };
+
       if (type === 'amen') {
         await toggleAmen(prayer.id, userData);
       } else {
@@ -132,6 +137,7 @@ export function PrayerCard({ prayer }: PrayerCardProps) {
                       size="sm" 
                       className={cn("transition-all", userHasPrayed && "text-blue-600 dark:text-blue-400")}
                       onClick={() => handleInteraction('prayed')}
+                      disabled={!user}
                     >
                         Rezar por você 🙏
                         <span className="ml-2 font-bold">{prayer.prayedCount || 0}</span>
@@ -151,6 +157,7 @@ export function PrayerCard({ prayer }: PrayerCardProps) {
                     size="sm" 
                     className={cn("transition-all", userHasAmened && "text-amber-600 dark:text-amber-500")}
                     onClick={() => handleInteraction('amen')}
+                    disabled={!user}
                   >
                       Acender uma vela 🕯️
                       <span className="ml-2 font-bold">{prayer.amenCount || 0}</span>

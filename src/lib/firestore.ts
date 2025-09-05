@@ -20,8 +20,8 @@ export interface PrayerRequest {
     prayedCount: number;
     amenBy: string[];
     prayedBy: string[];
-    amenByNames?: string[]; // Novo campo
-    prayedByNames?: string[]; // Novo campo
+    amenByNames?: string[];
+    prayedByNames?: string[];
 }
 
 export const addPrayerRequest = async (prayer: Omit<PrayerRequest, 'id' | 'createdAt' | 'amenCount' | 'prayedCount' | 'amenBy' | 'prayedBy' | 'status' | 'amenByNames' | 'prayedByNames'>, userEmail: string) => {
@@ -50,7 +50,7 @@ export const addPrayerRequest = async (prayer: Omit<PrayerRequest, 'id' | 'creat
 export const getPrayerRequests = (callback: (prayers: PrayerRequest[]) => void) => {
     // Apenas busca pedidos aprovados
     const q = query(
-        collection(db, PRAYER_REQUESTS_COLLECTION), 
+        collection(db, PRAYER_REQUESTS_COLlection), 
         where('status', '==', 'aprovado'), 
         orderBy('createdAt', 'desc')
     );
