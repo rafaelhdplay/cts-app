@@ -10,7 +10,8 @@ import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useState } from 'react';
 import { PrayerForm } from '@/components/PrayerForm';
-
+import { PrayerList } from '@/components/PrayerList';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const LoginRequired = () => {
     const [isLoading, setIsLoading] = useState(false);
@@ -112,29 +113,47 @@ export default function CommunityPage() {
         <div className="w-10"></div> {/* Spacer */}
       </header>
       <main className="flex-1 flex flex-col overflow-y-auto">
-        {!user ? (
-          <LoginRequired />
-        ) : (
-          <Tabs defaultValue="intencoes" className="flex-1 flex flex-col">
-            <div className="p-4 border-b">
-                 <TabsList className="grid w-full grid-cols-2">
-                    <TabsTrigger value="intencoes">Mural de Intenções</TabsTrigger>
-                    <TabsTrigger value="gracas">Mural de Graças</TabsTrigger>
-                </TabsList>
-            </div>
-            <TabsContent value="intencoes" className="flex-1 overflow-y-auto p-4 space-y-6">
-              <PrayerForm />
-              <div className="text-center text-muted-foreground">
-                <p>(Em breve) Aqui você verá os pedidos de oração da comunidade.</p>
-              </div>
-            </TabsContent>
-            <TabsContent value="gracas" className="flex-1 overflow-y-auto p-4">
-              <div className="text-center text-muted-foreground">
-                 <p>(Em breve) Aqui você verá os testemunhos e graças alcançadas.</p>
-              </div>
-            </TabsContent>
-          </Tabs>
-        )}
+        <AnimatePresence mode="wait">
+            {!user ? (
+              <motion.div
+                key="login"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="flex-1 flex flex-col"
+              >
+                <LoginRequired />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="content"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.5 }}
+                className="flex-1 flex flex-col"
+              >
+                <Tabs defaultValue="intencoes" className="flex-1 flex flex-col">
+                    <div className="p-4 border-b">
+                        <TabsList className="grid w-full grid-cols-2">
+                            <TabsTrigger value="intencoes">Mural de Intenções</TabsTrigger>
+                            <TabsTrigger value="gracas">Mural de Graças</TabsTrigger>
+                        </TabsList>
+                    </div>
+                    <TabsContent value="intencoes" className="flex-1 overflow-y-auto p-4 space-y-6">
+                        <PrayerForm />
+                        <PrayerList />
+                    </TabsContent>
+                    <TabsContent value="gracas" className="flex-1 overflow-y-auto p-4">
+                    <div className="text-center text-muted-foreground">
+                        <p>(Em breve) Aqui você verá os testemunhos e graças alcançadas.</p>
+                    </div>
+                    </TabsContent>
+                </Tabs>
+              </motion.div>
+            )}
+        </AnimatePresence>
       </main>
     </div>
   );
