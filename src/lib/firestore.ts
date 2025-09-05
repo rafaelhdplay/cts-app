@@ -2,6 +2,7 @@
 import { collection, addDoc, serverTimestamp, query, orderBy, onSnapshot, doc, updateDoc, arrayUnion, arrayRemove, increment, getDoc, where, deleteDoc, getDocs } from 'firebase/firestore';
 import { getFirestore } from 'firebase/firestore';
 import { app } from './firebase';
+import { User } from 'firebase/auth';
 
 const db = getFirestore(app);
 
@@ -119,7 +120,7 @@ export const updatePrayerRequestStatus = async (prayerId: string, status: 'aprov
 
 // --- Funções de Interação ---
 
-const toggleInteraction = async (prayerId: string, user: { uid: string; displayName: string }, field: 'amen' | 'prayed') => {
+const toggleInteraction = async (prayerId: string, user: User, field: 'amen' | 'prayed') => {
     if (!user || !user.uid) {
         console.log("Usuário não logado, não pode interagir.");
         return;
@@ -132,6 +133,11 @@ const toggleInteraction = async (prayerId: string, user: { uid: string; displayN
         if (!prayerSnap.exists()) {
             throw new Error("Pedido de oração não encontrado.");
         }
+        
+        let userName = user.displayName || 'Anônimo';
+        if (user.email === ADMIN_EMAIL) {
+            userName = 'Cruz Terra Santa';
+        }
 
         const prayerData = prayerSnap.data() as PrayerRequest;
         const fieldBy = field === 'amen' ? 'amenBy' : 'prayedBy';
@@ -139,7 +145,6 @@ const toggleInteraction = async (prayerId: string, user: { uid: string; displayN
         const fieldByNames = field === 'amen' ? 'amenByNames' : 'prayedByNames';
 
         const alreadyInteracted = prayerData[fieldBy]?.includes(user.uid);
-        const userName = user.displayName || 'Anônimo';
 
         if (alreadyInteracted) {
             await updateDoc(prayerRef, {
@@ -160,10 +165,10 @@ const toggleInteraction = async (prayerId: string, user: { uid: string; displayN
     }
 };
 
-export const toggleAmen = (prayerId: string, user: { uid: string; displayName: string }) => {
+export const toggleAmen = (prayerId: string, user: User) => {
     return toggleInteraction(prayerId, user, 'amen');
 };
 
-export const togglePrayed = (prayerId: string, user: { uid: string; displayName: string }) => {
+export const togglePrayed = (prayerId: string, user: User) => {
     return toggleInteraction(prayerId, user, 'prayed');
 };

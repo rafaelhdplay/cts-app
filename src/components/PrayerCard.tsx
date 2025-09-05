@@ -18,8 +18,6 @@ interface PrayerCardProps {
   prayer: PrayerRequest;
 }
 
-const ADMIN_EMAIL = 'cruzterrasanta@outlook.com';
-
 const TooltipNamesList = ({ names }: { names?: string[] }) => {
     if (!names || names.length === 0) {
         return <p className="text-xs">Ninguém interagiu ainda.</p>;
@@ -71,17 +69,10 @@ export function PrayerCard({ prayer }: PrayerCardProps) {
     }
 
     try {
-      let displayName = user.displayName || 'Anônimo';
-      if (user.email === ADMIN_EMAIL) {
-          displayName = 'Cruz Terra Santa';
-      }
-      
-      const userData = { uid: user.uid, displayName: displayName };
-
       if (type === 'amen') {
-        await toggleAmen(prayer.id, userData);
+        await toggleAmen(prayer.id, user);
       } else {
-        await togglePrayed(prayer.id, userData);
+        await togglePrayed(prayer.id, user);
       }
     } catch (error) {
       toast({
