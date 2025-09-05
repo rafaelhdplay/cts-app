@@ -12,6 +12,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { toggleAmen, togglePrayed } from '@/lib/firestore';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import { LogoIcon } from './LogoIcon';
 
 interface PrayerCardProps {
   prayer: PrayerRequest;
@@ -64,16 +65,30 @@ export function PrayerCard({ prayer }: PrayerCardProps) {
   const userHasPrayed = user && prayer.prayedBy?.includes(user.uid);
   const userHasAmened = user && prayer.amenBy?.includes(user.uid);
 
+  const renderAvatar = () => {
+    if (prayer.userName === 'Cruz Terra Santa') {
+      return (
+        <Avatar className="w-10 h-10 border bg-background flex items-center justify-center">
+            <LogoIcon className="h-6 w-6 text-primary" />
+        </Avatar>
+      );
+    }
+
+    return (
+      <Avatar className="w-10 h-10 border">
+        {prayer.userPhotoURL ? (
+            <AvatarImage src={prayer.userPhotoURL} alt={prayer.userName} />
+        ) : null }
+        <AvatarFallback>{getInitials(prayer.userName)}</AvatarFallback>
+      </Avatar>
+    );
+  };
+
   return (
     <Card className="bg-muted/50">
       <CardContent className="p-4 space-y-4">
         <div className="flex items-start gap-4">
-          <Avatar className="w-10 h-10 border">
-            {prayer.userPhotoURL ? (
-                <AvatarImage src={prayer.userPhotoURL} alt={prayer.userName} />
-            ) : null }
-            <AvatarFallback>{getInitials(prayer.userName)}</AvatarFallback>
-          </Avatar>
+          {renderAvatar()}
           <div className="flex-1">
             <div className="flex items-center justify-between mb-1">
               <p className="font-semibold text-sm">{prayer.userName}</p>
