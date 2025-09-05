@@ -44,7 +44,7 @@ export function PrayerForm() {
   });
 
   const onSubmit = async (data: PrayerFormValues) => {
-    if (!user) {
+    if (!user || !user.email) {
       toast({
         variant: "destructive",
         title: "Login Necessário",
@@ -64,16 +64,20 @@ export function PrayerForm() {
         userName = 'Cruz Terra Santa';
       }
 
+      const isAutoApproved = user.email === ADMIN_EMAIL;
+
       await addPrayerRequest({
         userId: user.uid,
         userName: userName,
         userPhotoURL: userPhotoURL,
         intention: data.intention,
-      });
+      }, user.email);
       
       toast({
-        title: "Pedido Enviado para Moderação!",
-        description: "Sua intenção foi recebida e será revisada em breve pela nossa equipe. Obrigado!",
+        title: isAutoApproved ? "Pedido Publicado!" : "Pedido Enviado para Moderação!",
+        description: isAutoApproved 
+            ? "Sua intenção foi publicada diretamente no mural da comunidade."
+            : "Sua intenção foi recebida e será revisada em breve pela nossa equipe. Obrigado!",
         className: 'bg-green-100 dark:bg-green-800'
       });
 

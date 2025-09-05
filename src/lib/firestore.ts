@@ -6,6 +6,7 @@ import { app } from './firebase';
 const db = getFirestore(app);
 
 const PRAYER_REQUESTS_COLLECTION = 'prayer_requests';
+const ADMIN_EMAIL = 'cruzterrasanta@outlook.com';
 
 export interface PrayerRequest {
     id: string;
@@ -21,12 +22,14 @@ export interface PrayerRequest {
     prayedBy: string[];
 }
 
-export const addPrayerRequest = async (prayer: Omit<PrayerRequest, 'id' | 'createdAt' | 'amenCount' | 'prayedCount' | 'amenBy' | 'prayedBy' | 'status'>) => {
+export const addPrayerRequest = async (prayer: Omit<PrayerRequest, 'id' | 'createdAt' | 'amenCount' | 'prayedCount' | 'amenBy' | 'prayedBy' | 'status'>, userEmail: string) => {
     try {
+        const status = userEmail === ADMIN_EMAIL ? 'aprovado' : 'pendente';
+
         const docRef = await addDoc(collection(db, PRAYER_REQUESTS_COLLECTION), {
             ...prayer,
             createdAt: serverTimestamp(),
-            status: 'pendente', // Novo pedido começa como pendente
+            status: status,
             amenCount: 0,
             prayedCount: 0,
             amenBy: [],
