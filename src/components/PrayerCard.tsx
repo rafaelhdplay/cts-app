@@ -4,7 +4,7 @@
 import { PrayerRequest } from '@/lib/firestore';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { User, HeartHandshake, FlameKindling } from 'lucide-react';
+import { User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -102,22 +102,20 @@ export function PrayerCard({ prayer }: PrayerCardProps) {
             <Button 
               variant={userHasPrayed ? "secondary" : "ghost"} 
               size="sm" 
-              className="text-muted-foreground"
+              className={cn("text-muted-foreground transition-all", userHasPrayed && "text-blue-600 dark:text-blue-400")}
               onClick={() => handleInteraction('prayed')}
-              title="Rezei por você"
             >
-                <HeartHandshake className={cn("mr-2 h-4 w-4", userHasPrayed && "text-blue-500 fill-blue-500/20")} />
-                {prayer.prayedCount || 0}
+                Rezando por você 🙏
+                <span className="ml-2 font-bold">{prayer.prayedCount || 0}</span>
             </Button>
             <Button 
               variant={userHasAmened ? "secondary" : "ghost"} 
               size="sm" 
-              className="text-muted-foreground"
+              className={cn("text-muted-foreground transition-all", userHasAmened && "text-amber-600 dark:text-amber-500")}
               onClick={() => handleInteraction('amen')}
-              title="Acender uma vela"
             >
-                <FlameKindling className={cn("mr-2 h-4 w-4", userHasAmened && "text-primary fill-primary/20")} />
-                {prayer.amenCount || 0}
+                Acender uma vela 🕯️
+                <span className="ml-2 font-bold">{prayer.amenCount || 0}</span>
             </Button>
         </div>
       </CardContent>
