@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { addPrayerRequest } from '@/lib/firestore';
@@ -18,6 +20,7 @@ const prayerFormSchema = z.object({
     .string()
     .min(10, { message: 'Seu pedido deve ter pelo menos 10 caracteres.' })
     .max(500, { message: 'Seu pedido não pode exceder 500 caracteres.' }),
+  isAnonymous: z.boolean().default(false),
 });
 
 type PrayerFormValues = z.infer<typeof prayerFormSchema>;
@@ -31,22 +34,30 @@ export function PrayerForm() {
     resolver: zodResolver(prayerFormSchema),
     defaultValues: {
       intention: '',
+      isAnonymous: false,
     },
   });
 
   const onSubmit = async (data: PrayerFormValues) => {
     if (!user) {
-      form.setError('root', { message: 'Você precisa estar logado para enviar um pedido.' });
+      toast({
+        variant: "destructive",
+        title: "Login Necessário",
+        description: "Você precisa estar logado para enviar um pedido.",
+      });
       return;
     }
 
     setIsLoading(true);
     
     try {
+      const userName = data.isAnonymous ? 'Anônimo' : user.displayName || 'Anônimo';
+      const userPhotoURL = data.isAnonymous ? '' : user.photoURL || '';
+
       await addPrayerRequest({
         userId: user.uid,
-        userName: user.displayName || 'Anônimo',
-        userPhotoURL: user.photoURL || '',
+        userName: userName,
+        userPhotoURL: userPhotoURL,
         intention: data.intention,
       });
       
@@ -96,17 +107,31 @@ export function PrayerForm() {
                 </FormItem>
               )}
             />
+             <FormField
+              control={form.control}
+              name="isAnonymous"
+              render={({ field }) => (
+                <FormItem className="flex flex-row items-center space-x-2 space-y-0">
+                  <FormControl>
+                    <Checkbox
+                      id="isAnonymous"
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                      disabled={isLoading}
+                    />
+                  </FormControl>
+                  <Label htmlFor="isAnonymous" className="font-normal cursor-pointer">
+                    Publicar como anônimo
+                  </Label>
+                </FormItem>
+              )}
+            />
             <div className="flex justify-end">
               <Button type="submit" disabled={isLoading}>
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Enviar Pedido
               </Button>
             </div>
-            {form.formState.errors.root && (
-              <p className="text-sm font-medium text-destructive text-center pt-2">
-                {form.formState.errors.root.message}
-              </p>
-            )}
           </form>
         </Form>
       </CardContent>

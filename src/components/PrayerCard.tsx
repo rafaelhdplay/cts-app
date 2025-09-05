@@ -4,7 +4,8 @@
 import { PrayerRequest } from '@/lib/firestore';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { User } from 'lucide-react';
+import { User, Heart, Hand } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -14,7 +15,7 @@ interface PrayerCardProps {
 
 export function PrayerCard({ prayer }: PrayerCardProps) {
   const getInitials = (name: string) => {
-    if (!name) return <User className="h-5 w-5" />;
+    if (!name || name === 'Anônimo') return <User className="h-5 w-5" />;
     const initials = name
       .split(' ')
       .map((n) => n[0])
@@ -31,7 +32,7 @@ export function PrayerCard({ prayer }: PrayerCardProps) {
 
   return (
     <Card className="bg-muted/50">
-      <CardContent className="p-4">
+      <CardContent className="p-4 space-y-4">
         <div className="flex items-start gap-4">
           <Avatar className="w-10 h-10 border">
             <AvatarImage src={prayer.userPhotoURL} alt={prayer.userName} />
@@ -44,6 +45,16 @@ export function PrayerCard({ prayer }: PrayerCardProps) {
             </div>
             <p className="text-sm text-card-foreground whitespace-pre-wrap">{prayer.intention}</p>
           </div>
+        </div>
+        <div className="flex justify-end gap-2">
+            <Button variant="ghost" size="sm" className="text-muted-foreground">
+                <Hand className="mr-2 h-4 w-4"/>
+                Rezei por você
+            </Button>
+            <Button variant="ghost" size="sm" className="text-muted-foreground">
+                <Heart className="mr-2 h-4 w-4"/>
+                Amém
+            </Button>
         </div>
       </CardContent>
     </Card>
