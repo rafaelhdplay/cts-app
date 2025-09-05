@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -64,8 +65,9 @@ export function PrayerForm() {
       });
       
       toast({
-        title: "Pedido Enviado!",
-        description: "Sua intenção foi adicionada ao mural. A comunidade já pode rezar por você.",
+        title: "Pedido Enviado para Moderação!",
+        description: "Sua intenção foi recebida e será revisada em breve pela nossa equipe. Obrigado!",
+        className: 'bg-green-100 dark:bg-green-800'
       });
 
       form.reset(defaultFormValues);
@@ -85,7 +87,7 @@ export function PrayerForm() {
       <CardHeader>
         <CardTitle>Deixe seu Pedido de Oração</CardTitle>
         <CardDescription>
-          Compartilhe sua intenção com a comunidade. Seu pedido será visível para que outros possam rezar por você.
+          Compartilhe sua intenção com a comunidade. Seu pedido será revisado antes de ser publicado.
         </CardDescription>
       </CardHeader>
       <CardContent>

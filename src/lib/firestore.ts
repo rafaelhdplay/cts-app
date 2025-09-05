@@ -1,5 +1,5 @@
 
-import { collection, addDoc, serverTimestamp, query, orderBy, onSnapshot, doc, updateDoc, arrayUnion, arrayRemove, increment, getDoc } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, query, orderBy, onSnapshot, doc, updateDoc, arrayUnion, arrayRemove, increment, getDoc, where, deleteDoc, getDocs } from 'firebase/firestore';
 import { getFirestore } from 'firebase/firestore';
 import { app } from './firebase';
 
@@ -14,17 +14,19 @@ export interface PrayerRequest {
     userPhotoURL?: string;
     intention: string;
     createdAt: any; // serverTimestamp()
+    status: 'pendente' | 'aprovado' | 'rejeitado';
     amenCount: number;
     prayedCount: number;
     amenBy: string[];
     prayedBy: string[];
 }
 
-export const addPrayerRequest = async (prayer: Omit<PrayerRequest, 'id' | 'createdAt' | 'amenCount' | 'prayedCount' | 'amenBy' | 'prayedBy'>) => {
+export const addPrayerRequest = async (prayer: Omit<PrayerRequest, 'id' | 'createdAt' | 'amenCount' | 'prayedCount' | 'amenBy' | 'prayedBy' | 'status'>) => {
     try {
         const docRef = await addDoc(collection(db, PRAYER_REQUESTS_COLLECTION), {
             ...prayer,
             createdAt: serverTimestamp(),
+            status: 'pendente', // Novo pedido começa como pendente
             amenCount: 0,
             prayedCount: 0,
             amenBy: [],
@@ -39,7 +41,12 @@ export const addPrayerRequest = async (prayer: Omit<PrayerRequest, 'id' | 'creat
 
 
 export const getPrayerRequests = (callback: (prayers: PrayerRequest[]) => void) => {
-    const q = query(collection(db, PRAYER_REQUESTS_COLLECTION), orderBy('createdAt', 'desc'));
+    // Apenas busca pedidos aprovados
+    const q = query(
+        collection(db, PRAYER_REQUESTS_COLLECTION), 
+        where('status', '==', 'aprovado'), 
+        orderBy('createdAt', 'desc')
+    );
     
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
         const prayers: PrayerRequest[] = [];
@@ -60,9 +67,53 @@ export const getPrayerRequests = (callback: (prayers: PrayerRequest[]) => void) 
     return unsubscribe;
 };
 
+// --- Funções de Moderação ---
+
+export const getPendingPrayerRequests = async (): Promise<PrayerRequest[]> => {
+    const q = query(
+        collection(db, PRAYER_REQUESTS_COLLECTION),
+        where('status', '==', 'pendente'),
+        orderBy('createdAt', 'asc')
+    );
+
+    try {
+        const querySnapshot = await getDocs(q);
+        const prayers: PrayerRequest[] = [];
+        querySnapshot.forEach((doc) => {
+            prayers.push({
+                id: doc.id,
+                ...doc.data(),
+                createdAt: doc.data().createdAt?.toDate() || new Date(),
+            } as PrayerRequest);
+        });
+        return prayers;
+    } catch (error) {
+        console.error("Error fetching pending prayer requests: ", error);
+        throw new Error("Failed to fetch pending requests.");
+    }
+};
+
+export const updatePrayerRequestStatus = async (prayerId: string, status: 'aprovado' | 'rejeitado') => {
+    const prayerRef = doc(db, PRAYER_REQUESTS_COLLECTION, prayerId);
+    try {
+        if (status === 'rejeitado') {
+            // Se for rejeitado, simplesmente deletamos o documento.
+            await deleteDoc(prayerRef);
+        } else {
+            // Se for aprovado, atualizamos o status.
+            await updateDoc(prayerRef, { status: status });
+        }
+    } catch (error) {
+        console.error(`Error updating prayer status for ${prayerId}: `, error);
+        throw new Error("Failed to update prayer status.");
+    }
+};
+
+
+// --- Funções de Interação ---
+
 const toggleInteraction = async (prayerId: string, userId: string, field: 'amen' | 'prayed') => {
     if (!userId) {
-        // Optionally, prompt the user to log in
         console.log("Usuário não logado, não pode interagir.");
         return;
     }
@@ -82,13 +133,11 @@ const toggleInteraction = async (prayerId: string, userId: string, field: 'amen'
         const alreadyInteracted = prayerData[fieldBy]?.includes(userId);
 
         if (alreadyInteracted) {
-            // User is removing their interaction
             await updateDoc(prayerRef, {
                 [fieldBy]: arrayRemove(userId),
                 [fieldCount]: increment(-1),
             });
         } else {
-            // User is adding their interaction
             await updateDoc(prayerRef, {
                 [fieldBy]: arrayUnion(userId),
                 [fieldCount]: increment(1),
