@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
@@ -27,14 +27,6 @@ export default function LoginPage() {
     const { user, isLoading: isAuthLoading } = useAuth();
     const router = useRouter();
 
-    useEffect(() => {
-        // Se o usuário já estiver logado, redirecione para a página inicial
-        if (!isAuthLoading && user) {
-            router.replace('/');
-        }
-    }, [user, isAuthLoading, router]);
-
-
     const handleGoogleLogin = async () => {
         setError(null);
         setIsLoading(true);
@@ -42,12 +34,16 @@ export default function LoginPage() {
 
         try {
             await signInWithPopup(auth, provider);
-            // O useEffect acima cuidará do redirecionamento após o sucesso do login
+            // On successful login, redirect to the community page or home.
+            router.push('/comunidade');
         } catch (err: any) {
             console.error("Erro no login com Google:", err);
             if (err.code === 'auth/popup-closed-by-user') {
                 setError('A janela de login foi fechada antes da conclusão.');
-            } else {
+            } else if (err.code === 'auth/cancelled-popup-request' || err.code === 'auth/popup-blocked') {
+                setError('O pop-up de login foi bloqueado pelo navegador. Por favor, habilite os pop-ups para este site.');
+            }
+            else {
                 setError('Ocorreu um erro ao tentar fazer login com o Google.');
             }
         } finally {
@@ -55,8 +51,8 @@ export default function LoginPage() {
         }
     };
     
-    // Mostra um loader enquanto a verificação de autenticação acontece
-    if (isAuthLoading || user) {
+    // Shows a loader while auth state is being checked
+    if (isAuthLoading) {
         return (
             <div className="flex items-center justify-center h-screen bg-background">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -107,6 +103,15 @@ export default function LoginPage() {
                         </Button>
                         {error && (
                             <p className="text-sm text-destructive text-center pt-4">{error}</p>
+                        )}
+                        {user && (
+                            <div className="text-center mt-4 text-sm text-muted-foreground p-3 bg-muted rounded-md">
+                                <p>Você já está logado como:</p>
+                                <p className="font-semibold">{user.email}</p>
+                                <Button variant="link" onClick={() => auth.signOut().then(() => router.refresh())}>
+                                    Sair para usar outra conta
+                                </Button>
+                            </div>
                         )}
                     </CardContent>
                 </Card>
