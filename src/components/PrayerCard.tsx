@@ -8,12 +8,19 @@ import { User, Heart, Hand } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { useAuth } from '@/hooks/useAuth';
+import { toggleAmen, togglePrayed } from '@/lib/firestore';
+import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
 
 interface PrayerCardProps {
   prayer: PrayerRequest;
 }
 
 export function PrayerCard({ prayer }: PrayerCardProps) {
+  const { user } = useAuth();
+  const { toast } = useToast();
+
   const getInitials = (name: string) => {
     if (!name || name === 'Anônimo') return <User className="h-5 w-5" />;
     const initials = name
@@ -29,13 +36,42 @@ export function PrayerCard({ prayer }: PrayerCardProps) {
       locale: ptBR,
     }) : 'agora mesmo';
 
+  const handleInteraction = async (type: 'amen' | 'prayed') => {
+    if (!user) {
+      toast({
+        variant: "destructive",
+        title: "Login Necessário",
+        description: "Você precisa estar logado para interagir.",
+      });
+      return;
+    }
+
+    try {
+      if (type === 'amen') {
+        await toggleAmen(prayer.id, user.uid);
+      } else {
+        await togglePrayed(prayer.id, user.uid);
+      }
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Erro",
+        description: "Não foi possível registrar sua interação. Tente novamente.",
+      });
+    }
+  };
+
+  const userHasPrayed = user && prayer.prayedBy?.includes(user.uid);
+  const userHasAmened = user && prayer.amenBy?.includes(user.uid);
 
   return (
     <Card className="bg-muted/50">
       <CardContent className="p-4 space-y-4">
         <div className="flex items-start gap-4">
           <Avatar className="w-10 h-10 border">
-            <AvatarImage src={prayer.userPhotoURL} alt={prayer.userName} />
+            {prayer.userPhotoURL ? (
+                <AvatarImage src={prayer.userPhotoURL} alt={prayer.userName} />
+            ) : null }
             <AvatarFallback>{getInitials(prayer.userName)}</AvatarFallback>
           </Avatar>
           <div className="flex-1">
@@ -47,13 +83,23 @@ export function PrayerCard({ prayer }: PrayerCardProps) {
           </div>
         </div>
         <div className="flex justify-end gap-2">
-            <Button variant="ghost" size="sm" className="text-muted-foreground">
-                <Hand className="mr-2 h-4 w-4"/>
-                Rezei por você
+            <Button 
+              variant={userHasPrayed ? "secondary" : "ghost"} 
+              size="sm" 
+              className="text-muted-foreground"
+              onClick={() => handleInteraction('prayed')}
+            >
+                <Hand className={cn("mr-2 h-4 w-4", userHasPrayed && "text-primary fill-primary/20")} />
+                {prayer.prayedCount || 0}
             </Button>
-            <Button variant="ghost" size="sm" className="text-muted-foreground">
-                <Heart className="mr-2 h-4 w-4"/>
-                Amém
+            <Button 
+              variant={userHasAmened ? "secondary" : "ghost"} 
+              size="sm" 
+              className="text-muted-foreground"
+              onClick={() => handleInteraction('amen')}
+            >
+                <Heart className={cn("mr-2 h-4 w-4", userHasAmened && "text-destructive fill-destructive/20")} />
+                {prayer.amenCount || 0}
             </Button>
         </div>
       </CardContent>
