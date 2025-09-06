@@ -24,7 +24,7 @@ export default function Home() {
         <div className="grid grid-cols-3 gap-x-4 gap-y-8">
           {/* Linha 1 */}
           <DashboardButton href="/view/versiculo-salmo-do-dia" icon={<ScrollText />} title="Versículo/Salmo do Dia" />
-          <DashboardButton href="/videos" icon={<PlaySquare />} title="Orações do Dia" />
+          <DashboardButton href="/videos" icon={<PlaySquare />} title="Orações do Dia (Videoteca)" />
           <DashboardButton href="/chat" icon={<Sparkles />} title="Peça sua Oração" />
           
           {/* Linha 2 */}
