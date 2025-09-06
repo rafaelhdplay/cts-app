@@ -7,7 +7,7 @@ import { Suspense } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export const metadata = {
-  title: 'Videoteca | Cruz Terra Santa',
+  title: 'Orações do Dia | Cruz Terra Santa',
 };
 
 const VideoPageSkeleton = () => (
@@ -32,7 +32,7 @@ export default function VideosPage() {
           </Link>
         </Button>
         <h1 className={cn('text-lg font-headline font-semibold text-foreground truncate', 'sm:text-xl')}>
-          Videoteca
+          Orações do Dia
         </h1>
         <div className="w-10"></div> {/* Spacer */}
       </header>
