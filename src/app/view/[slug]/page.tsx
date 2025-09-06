@@ -8,7 +8,7 @@ const sections = {
   'versiculo-salmo-do-dia': { url: 'https://cruzterrasanta.com.br/biblia-sagrada/versiculo-do-dia', title: 'Versículo/Salmo do Dia' },
   'santo-do-dia': { url: 'https://cruzterrasanta.com.br/santos-e-icones-catolicos/', title: 'Santos do Mês' },
   'biblia-online': { url: 'https://cruzterrasanta.com.br/biblia-sagrada/livros', title: 'Bíblia Online' },
-  'oracoes': { url: 'https://cruzterrasanta.com.br/oracao-terco-de-santo/', title: 'Orações' },
+  'oracoes': { url: 'https://cruzterrasanta.com.br/oracao-terco-de-santo/', title: 'Oração, Terço de Santos' },
   'todos-os-santos': { url: 'https://cruzterrasanta.com.br/lista-completa-de-santos-e-icones-catolicos/', title: 'Todos os Santos' },
 };
 

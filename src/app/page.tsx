@@ -30,7 +30,7 @@ export default function Home() {
           {/* Linha 2 */}
           <DashboardButton href="/view/todos-os-santos" icon={<Users />} title="Todos os Santos" />
           <DashboardButton href="/view/santo-do-dia" icon={<Shield />} title="Santos do Mês" />
-          <DashboardButton href="/view/oracoes" icon={<NotebookText />} title="Livro de Orações" />
+          <DashboardButton href="/view/oracoes" icon={<NotebookText />} title="Oração, Terço de Santos" />
 
           {/* Linha 3 */}
           <DashboardButton href="/view/biblia-online" icon={<BookMarked />} title="Bíblia Sagrada" />
