@@ -1,3 +1,4 @@
+
 'use client';
 
 import { DashboardButton, DashboardButtonLink } from '@/components/DashboardButton';
@@ -21,25 +22,26 @@ export default function Home() {
       </header>
       <main className="w-full max-w-sm mx-auto">
         <div className="grid grid-cols-3 gap-x-4 gap-y-8">
+          {/* Linha 1 */}
           <DashboardButton href="/view/versiculo-salmo-do-dia" icon={<ScrollText />} title="Versículo/Salmo do Dia" />
-          <DashboardButton href="/view/santo-do-dia" icon={<Shield />} title="Santos do Mês" />
+          <DashboardButton href="/videos" icon={<PlaySquare />} title="Orações do Dia" />
           <DashboardButton href="/chat" icon={<Sparkles />} title="Peça sua Oração" />
           
-          <DashboardButton href="/view/biblia-online" icon={<BookMarked />} title="Bíblia Sagrada" />
+          {/* Linha 2 */}
           <DashboardButton href="/view/todos-os-santos" icon={<Users />} title="Todos os Santos" />
-          <DashboardButton href="/videos" icon={<PlaySquare />} title="Orações do Dia" />
-
+          <DashboardButton href="/view/santo-do-dia" icon={<Shield />} title="Santos do Mês" />
           <DashboardButton href="/view/oracoes" icon={<NotebookText />} title="Livro de Orações" />
-          
-          {!isStandalone && (
-            <DashboardButton href="/install" icon={<Download />} title="Instalar Aplicativo (APP)" />
-          )}
 
-          <DashboardButtonLink
+          {/* Linha 3 */}
+          <DashboardButton href="/view/biblia-online" icon={<BookMarked />} title="Bíblia Sagrada" />
+           <DashboardButtonLink
             href="https://biolivre.com.br/cruzterrasanta"
             icon={<Heart />}
             title="Apoie Nossa Missão"
           />
+          {!isStandalone && (
+            <DashboardButton href="/install" icon={<Download />} title="Instalar Aplicativo (APP)" />
+          )}
         </div>
       </main>
       <footer className="w-full max-w-4xl mt-auto pt-12 pb-4 text-center">
