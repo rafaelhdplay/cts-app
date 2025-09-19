@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
@@ -26,6 +26,13 @@ export default function LoginPage() {
     const [error, setError] = useState<string | null>(null);
     const { user, isLoading: isAuthLoading } = useAuth();
     const router = useRouter();
+    
+    useEffect(() => {
+        // If user is logged in, redirect them away from the login page.
+        if (user && !isAuthLoading) {
+            router.replace('/');
+        }
+    }, [user, isAuthLoading, router]);
 
     const handleGoogleLogin = async () => {
         setError(null);
@@ -34,9 +41,7 @@ export default function LoginPage() {
 
         try {
             await signInWithPopup(auth, provider);
-            // On successful login, the AuthProvider will detect the change 
-            // and the correct page (the one the user was trying to access) will be rendered.
-            // No need for a hardcoded redirect here.
+            // On successful login, the useEffect above or AuthProvider will handle redirection
         } catch (err: any) {
             console.error("Erro no login com Google:", err);
             if (err.code === 'auth/popup-closed-by-user') {
@@ -52,8 +57,8 @@ export default function LoginPage() {
         }
     };
     
-    // Shows a loader while auth state is being checked
-    if (isAuthLoading) {
+    // Shows a loader while auth state is being checked or redirecting
+    if (isAuthLoading || user) {
         return (
             <div className="flex items-center justify-center h-screen bg-background">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -89,7 +94,7 @@ export default function LoginPage() {
                          <Button 
                             onClick={handleGoogleLogin} 
                             className="w-full max-w-xs" 
-                            disabled={isLoading}
+                            disabled={isLoading || !!user} // Disable if loading or already logged in
                             variant="outline"
                             size="lg"
                         >
@@ -104,15 +109,6 @@ export default function LoginPage() {
                         </Button>
                         {error && (
                             <p className="text-sm text-destructive text-center pt-4">{error}</p>
-                        )}
-                        {user && (
-                            <div className="text-center mt-4 text-sm text-muted-foreground p-3 bg-muted rounded-md">
-                                <p>Você já está logado como:</p>
-                                <p className="font-semibold">{user.email}</p>
-                                <Button variant="link" onClick={() => auth.signOut().then(() => router.refresh())}>
-                                    Sair para usar outra conta
-                                </Button>
-                            </div>
                         )}
                     </CardContent>
                 </Card>
