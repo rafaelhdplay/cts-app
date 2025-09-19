@@ -34,8 +34,9 @@ export default function LoginPage() {
 
         try {
             await signInWithPopup(auth, provider);
-            // On successful login, redirect to the community page or home.
-            router.push('/comunidade');
+            // On successful login, the AuthProvider will detect the change 
+            // and the correct page (the one the user was trying to access) will be rendered.
+            // No need for a hardcoded redirect here.
         } catch (err: any) {
             console.error("Erro no login com Google:", err);
             if (err.code === 'auth/popup-closed-by-user') {
