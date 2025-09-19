@@ -42,7 +42,7 @@ const LoginRequired = () => {
             <Sparkles className="h-12 w-12 text-primary mb-4" />
             <h3 className="text-xl font-semibold mb-2">Salve seu Histórico de Orações</h3>
             <p className="text-muted-foreground max-w-sm mb-6">
-                Faça login para criar uma conversa contínua com o Frei IA e poder rever suas orações a qualquer momento.
+                Faça login para criar uma conversa contínua em nosso CHAT e poder rever suas orações a qualquer momento.
             </p>
              <Button onClick={handleGoogleLogin} className="w-full max-w-xs" disabled={isLoading}>
                 {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <><GoogleIcon className="mr-2 h-4 w-4" /> Entrar com Google</>}
