@@ -13,10 +13,12 @@ export default function Home() {
 
   return (
     <div className="flex flex-col items-center min-h-screen bg-background text-foreground p-4 sm:p-6">
-      <header className="w-full max-w-4xl mb-12 mt-4 relative">
-        <Logo />
-        <div className="absolute top-0 right-0 flex items-center gap-2">
+       <header className="w-full max-w-4xl mb-12 mt-4 grid grid-cols-[1fr,auto,1fr] items-center gap-2">
+        <div className="flex justify-start">
           <UserMenu />
+        </div>
+        <Logo />
+        <div className="flex justify-end">
           <ThemeToggle />
         </div>
       </header>
