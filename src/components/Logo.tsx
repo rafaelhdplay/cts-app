@@ -3,11 +3,11 @@ import React from 'react';
 
 export function Logo() {
   return (
-    <div className="text-center">
-      <h1 className={cn('font-headline text-4xl sm:text-5xl font-bold text-foreground')}>
+    <div className="flex flex-col sm:flex-row items-center justify-center gap-x-4">
+      <h1 className={cn('font-headline text-4xl font-bold text-foreground')}>
         Cruz Terra Santa
       </h1>
-      <p className="text-muted-foreground mt-2 text-lg">Seu Portal de Bolso</p>
+      <p className="text-muted-foreground text-base sm:text-lg whitespace-nowrap">Seu Portal de Bolso</p>
     </div>
   );
 }
