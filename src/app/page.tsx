@@ -16,7 +16,7 @@ export default function Home() {
       <header className="w-full max-w-4xl mb-12 mt-4 relative">
         <Logo />
         <div className="absolute top-0 right-0 flex items-center gap-2">
-          {/* <UserMenu /> */}
+          <UserMenu />
           <ThemeToggle />
         </div>
       </header>

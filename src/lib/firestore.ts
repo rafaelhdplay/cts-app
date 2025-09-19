@@ -1,5 +1,5 @@
 
-import { collection, addDoc, serverTimestamp, query, orderBy, onSnapshot, doc, updateDoc, arrayUnion, arrayRemove, increment, getDoc, where, deleteDoc, getDocs } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, query, orderBy, onSnapshot, doc, updateDoc, arrayUnion, arrayRemove, increment, getDoc, where, deleteDoc, getDocs, setDoc, limit, startAfter } from 'firebase/firestore';
 import { getFirestore } from 'firebase/firestore';
 import { app } from './firebase';
 import { User } from 'firebase/auth';
@@ -7,8 +7,15 @@ import { User } from 'firebase/auth';
 const db = getFirestore(app);
 
 const PRAYER_REQUESTS_COLLECTION = 'prayer_requests';
+const CHATS_COLLECTION = 'chats';
 const ADMIN_EMAIL = 'cruzterrasanta@outlook.com';
 
+export interface ChatMessage {
+    id: string;
+    role: 'user' | 'assistant';
+    content: string;
+    timestamp: any;
+}
 export interface PrayerRequest {
     id: string;
     userId: string;
@@ -188,4 +195,57 @@ export const toggleAmen = (prayerId: string, user: User) => {
 
 export const togglePrayed = (prayerId: string, user: User) => {
     return toggleInteraction(prayerId, user, 'prayed');
+};
+
+
+// --- Chat History Functions ---
+
+export const getChatHistory = (userId: string, callback: (messages: ChatMessage[]) => void) => {
+  const chatDocRef = doc(db, CHATS_COLLECTION, userId);
+  const messagesColRef = collection(chatDocRef, 'messages');
+  const q = query(messagesColRef, orderBy('timestamp', 'asc'));
+
+  const unsubscribe = onSnapshot(q, (querySnapshot) => {
+    const messages: ChatMessage[] = [];
+    querySnapshot.forEach((doc) => {
+      const data = doc.data();
+      messages.push({
+        id: doc.id,
+        ...data,
+        timestamp: data.timestamp?.toDate() || new Date(),
+      } as ChatMessage);
+    });
+    callback(messages);
+  }, (error) => {
+    console.error("Error fetching chat history: ", error);
+    callback([]);
+  });
+
+  return unsubscribe;
+};
+
+export const addChatMessage = async (userId: string, message: Omit<ChatMessage, 'id' | 'timestamp'>) => {
+  const chatDocRef = doc(db, CHATS_COLLECTION, userId);
+  const messagesColRef = collection(chatDocRef, 'messages');
+
+  try {
+    // Check if the parent chat document exists, if not, create it.
+    const chatDoc = await getDoc(chatDocRef);
+    if (!chatDoc.exists()) {
+        await setDoc(chatDocRef, { owner: userId, lastUpdate: serverTimestamp() });
+    }
+
+    const docRef = await addDoc(messagesColRef, {
+      ...message,
+      timestamp: serverTimestamp(),
+    });
+
+    // Also update the lastUpdate timestamp on the parent document
+    await updateDoc(chatDocRef, { lastUpdate: serverTimestamp() });
+
+    return docRef.id;
+  } catch (error) {
+    console.error("Error adding chat message to Firestore: ", error);
+    throw new Error("Failed to save chat message.");
+  }
 };

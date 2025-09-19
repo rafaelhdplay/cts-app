@@ -1,66 +1,222 @@
+
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Send, Sparkles } from 'lucide-react';
+import { ArrowLeft, Send, Sparkles, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import { askFaithAssistant } from '@/ai/flows/chat-flow';
+import { useAuth } from '@/hooks/useAuth';
+import { addChatMessage, getChatHistory, ChatMessage } from '@/lib/firestore';
+import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { motion, AnimatePresence } from 'framer-motion';
 
-type Message = {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
+const LoginRequired = () => {
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    const handleGoogleLogin = async () => {
+        setError(null);
+        setIsLoading(true);
+        const provider = new GoogleAuthProvider();
+        try {
+            await signInWithPopup(auth, provider);
+        } catch (err: any) {
+            console.error("Erro no login com Google:", err);
+            setError('Ocorreu um erro ao tentar fazer login. Tente novamente.');
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
+        <svg role="img" viewBox="0 0 24 24" {...props}><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.18-1.73 4.1-1.02 1.02-2.3 1.62-3.9 1.62-3.33 0-6.03-2.7-6.03-6.03s2.7-6.03 6.03-6.03c1.87 0 3.13.77 3.9 1.5l2.4-2.4C17.43 2.82 15.22 2 12.48 2 7.23 2 3.23 6.03 3.23 11.28s4 9.28 9.25 9.28c2.66 0 4.64-.88 6.13-2.35 1.5-1.48 2.2-3.6 2.2-6.22 0-.67-.06-1.3-.17-1.92H12.48z" fill="currentColor" /></svg>
+    );
+
+    return (
+        <div className="flex flex-col items-center justify-center text-center p-8 h-full">
+            <Sparkles className="h-12 w-12 text-primary mb-4" />
+            <h3 className="text-xl font-semibold mb-2">Salve seu Histórico de Orações</h3>
+            <p className="text-muted-foreground max-w-sm mb-6">
+                Faça login para criar uma conversa contínua com o Frei IA e poder rever suas orações a qualquer momento.
+            </p>
+             <Button onClick={handleGoogleLogin} className="w-full max-w-xs" disabled={isLoading}>
+                {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <><GoogleIcon className="mr-2 h-4 w-4" /> Entrar com Google</>}
+            </Button>
+            {error && <p className="text-sm text-destructive text-center pt-4">{error}</p>}
+        </div>
+    );
 };
 
+
 export default function ChatPage() {
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const scrollViewportRef = useRef<HTMLDivElement>(null);
+  const { user, isLoading: isAuthLoading } = useAuth();
+
+  const scrollToBottom = useCallback(() => {
+    if (scrollViewportRef.current) {
+        scrollViewportRef.current.scrollTop = scrollViewportRef.current.scrollHeight;
+    }
+  }, []);
 
   useEffect(() => {
-    if (scrollViewportRef.current) {
-      scrollViewportRef.current.scrollTop = scrollViewportRef.current.scrollHeight;
+    if (user) {
+      const unsubscribe = getChatHistory(user.uid, (history) => {
+        setMessages(history);
+      });
+      return () => unsubscribe();
     }
-  }, [messages, isLoading]);
+  }, [user]);
+  
+  useEffect(() => {
+    // Defer scroll to allow DOM to update
+    setTimeout(scrollToBottom, 100);
+  }, [messages, isLoading, scrollToBottom]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!input.trim() || isLoading) return;
+    if (!input.trim() || isLoading || !user) return;
 
-    const userMessage: Message = {
-      id: Date.now().toString(),
-      role: 'user',
-      content: input,
-    };
-    setMessages((prev) => [...prev, userMessage]);
     const currentInput = input;
     setInput('');
+    
+    // Optimistically add user message to UI
+    const userMessage: ChatMessage = {
+      id: Date.now().toString(),
+      role: 'user',
+      content: currentInput,
+      timestamp: new Date(),
+    };
+    setMessages(prev => [...prev, userMessage]);
+
+    // Save user message to Firestore, but don't wait for it
+    addChatMessage(user.uid, { role: 'user', content: currentInput });
+    
     setIsLoading(true);
 
     try {
       const { response } = await askFaithAssistant({ query: currentInput });
-      const assistantMessage: Message = {
+      const assistantMessage: ChatMessage = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
         content: response,
+        timestamp: new Date(),
       };
-      setMessages((prev) => [...prev, assistantMessage]);
+      // Save assistant response to Firestore
+      await addChatMessage(user.uid, { role: 'assistant', content: response });
     } catch (error) {
       console.error('Error calling AI assistant:', error);
-      const errorMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        role: 'assistant',
-        content: 'Desculpe, não consegui processar sua solicitação. Tente novamente mais tarde.',
-      };
-      setMessages((prev) => [...prev, errorMessage]);
+      const errorMessageContent = 'Desculpe, não consegui processar sua solicitação. Tente novamente mais tarde.';
+      await addChatMessage(user.uid, { role: 'assistant', content: errorMessageContent });
     } finally {
       setIsLoading(false);
     }
   };
+
+  const renderContent = () => {
+    if (isAuthLoading) {
+      return (
+        <div className="flex-1 flex items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      );
+    }
+
+    if (!user) {
+      return (
+        <motion.div
+            key="login"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="flex-1 flex flex-col"
+          >
+            <LoginRequired />
+          </motion.div>
+      );
+    }
+
+    return (
+       <motion.div
+        key="chat"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.5 }}
+        className="flex-1 flex flex-col overflow-hidden"
+      >
+        <main className="flex-1 overflow-y-auto" ref={scrollViewportRef}>
+            <div className="p-4 space-y-6">
+            {messages.map((message, index) => (
+                <div
+                key={message.id || index}
+                className={cn(
+                    'flex items-start gap-3',
+                    message.role === 'user' ? 'justify-end' : 'justify-start'
+                )}
+                >
+                {message.role === 'assistant' && (
+                    <Avatar className="w-8 h-8 border-2 border-primary shrink-0">
+                    <AvatarFallback className="bg-primary text-primary-foreground">
+                        <Sparkles className="w-4 h-4" />
+                    </AvatarFallback>
+                    </Avatar>
+                )}
+                <div
+                    className={cn(
+                    'max-w-[85%] rounded-xl p-3 text-sm whitespace-pre-wrap shadow-md',
+                    message.role === 'user'
+                        ? 'bg-primary text-primary-foreground rounded-br-none'
+                        : 'bg-card text-card-foreground rounded-bl-none'
+                    )}
+                >
+                    {message.content}
+                </div>
+                </div>
+            ))}
+            {isLoading && (
+                <div className="flex items-start gap-3 justify-start">
+                <Avatar className="w-8 h-8 border-2 border-primary shrink-0">
+                    <AvatarFallback className="bg-primary text-primary-foreground">
+                    <Sparkles className="w-4 h-4" />
+                    </AvatarFallback>
+                </Avatar>
+                <div className="bg-card text-card-foreground rounded-xl p-3 shadow-md rounded-bl-none">
+                    <div className="flex items-center space-x-1">
+                    <span className="w-2 h-2 bg-muted-foreground rounded-full animate-pulse [animation-delay:-0.3s]"></span>
+                    <span className="w-2 h-2 bg-muted-foreground rounded-full animate-pulse [animation-delay:-0.15s]"></span>
+                    <span className="w-2 h-2 bg-muted-foreground rounded-full animate-pulse"></span>
+                    </div>
+                </div>
+                </div>
+            )}
+            </div>
+        </main>
+        <footer className="p-3 border-t border-border bg-card">
+            <form onSubmit={handleSubmit} className="flex items-center gap-2">
+            <Input
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Peça uma oração, um versículo..."
+                className="flex-1"
+                disabled={isLoading}
+                autoComplete="off"
+            />
+            <Button type="submit" size="icon" disabled={isLoading || !input.trim()}>
+                <Send className="h-5 w-5" />
+            </Button>
+            </form>
+        </footer>
+      </motion.div>
+    );
+  }
 
   return (
     <div className="flex flex-col h-dvh bg-background">
@@ -75,70 +231,9 @@ export default function ChatPage() {
         </h1>
         <div className="w-10"></div> {/* Spacer */}
       </header>
-
-      <main className="flex-1 overflow-y-auto" ref={scrollViewportRef}>
-        <div className="p-4 space-y-6">
-          {messages.map((message) => (
-            <div
-              key={message.id}
-              className={cn(
-                'flex items-start gap-3',
-                message.role === 'user' ? 'justify-end' : 'justify-start'
-              )}
-            >
-              {message.role === 'assistant' && (
-                <Avatar className="w-8 h-8 border-2 border-primary shrink-0">
-                  <AvatarFallback className="bg-primary text-primary-foreground">
-                    <Sparkles className="w-4 h-4" />
-                  </AvatarFallback>
-                </Avatar>
-              )}
-              <div
-                className={cn(
-                  'max-w-[85%] rounded-xl p-3 text-sm whitespace-pre-wrap shadow-md',
-                  message.role === 'user'
-                    ? 'bg-primary text-primary-foreground rounded-br-none'
-                    : 'bg-card text-card-foreground rounded-bl-none'
-                )}
-              >
-                {message.content}
-              </div>
-            </div>
-          ))}
-          {isLoading && (
-            <div className="flex items-start gap-3 justify-start">
-              <Avatar className="w-8 h-8 border-2 border-primary shrink-0">
-                <AvatarFallback className="bg-primary text-primary-foreground">
-                  <Sparkles className="w-4 h-4" />
-                </AvatarFallback>
-              </Avatar>
-              <div className="bg-card text-card-foreground rounded-xl p-3 shadow-md rounded-bl-none">
-                <div className="flex items-center space-x-1">
-                  <span className="w-2 h-2 bg-muted-foreground rounded-full animate-pulse [animation-delay:-0.3s]"></span>
-                  <span className="w-2 h-2 bg-muted-foreground rounded-full animate-pulse [animation-delay:-0.15s]"></span>
-                  <span className="w-2 h-2 bg-muted-foreground rounded-full animate-pulse"></span>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      </main>
-
-      <footer className="p-3 border-t border-border bg-card">
-        <form onSubmit={handleSubmit} className="flex items-center gap-2">
-          <Input
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Peça uma oração, um versículo..."
-            className="flex-1"
-            disabled={isLoading}
-            autoComplete="off"
-          />
-          <Button type="submit" size="icon" disabled={isLoading || !input.trim()}>
-            <Send className="h-5 w-5" />
-          </Button>
-        </form>
-      </footer>
+       <AnimatePresence mode="wait">
+        {renderContent()}
+      </AnimatePresence>
     </div>
   );
 }
