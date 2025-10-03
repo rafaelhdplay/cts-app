@@ -4,7 +4,7 @@
 import { DashboardButton, DashboardButtonLink } from '@/components/DashboardButton';
 import { Logo } from '@/components/Logo';
 import { usePWA } from '@/hooks/usePWA';
-import { ScrollText, Users, PlaySquare, Heart, BookMarked, Shield, NotebookText, Sparkles, Download } from 'lucide-react';
+import { ScrollText, Users, PlaySquare, Heart, BookMarked, Shield, NotebookText, Sparkles, Download, ShoppingBag } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { UserMenu } from '@/components/UserMenu';
 
@@ -36,6 +36,11 @@ export default function Home() {
 
           {/* Linha 3 */}
           <DashboardButton href="/view/biblia-online" icon={<BookMarked />} title="Bíblia Sagrada" />
+          <DashboardButtonLink
+            href="https://shop.cruzterrasanta.com.br/catalogo/"
+            icon={<ShoppingBag />}
+            title="Shop Premium"
+          />
            <DashboardButtonLink
             href="https://biolivre.com.br/cruzterrasanta"
             icon={<Heart />}
