@@ -39,7 +39,7 @@ export default function Home() {
           <DashboardButton
             href="/view/shop-premium"
             icon={<ShoppingBag />}
-            title="Shop Premium"
+            title="Shopping Premium"
           />
            <DashboardButtonLink
             href="https://biolivre.com.br/cruzterrasanta"
