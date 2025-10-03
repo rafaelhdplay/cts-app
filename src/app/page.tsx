@@ -7,6 +7,8 @@ import { usePWA } from '@/hooks/usePWA';
 import { ScrollText, Users, PlaySquare, Heart, BookMarked, Shield, NotebookText, Sparkles, Download, ShoppingBag } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { UserMenu } from '@/components/UserMenu';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
 export default function Home() {
   const { isStandalone } = usePWA();
@@ -36,24 +38,25 @@ export default function Home() {
 
           {/* Linha 3 */}
           <DashboardButton href="/view/biblia-online" icon={<BookMarked />} title="Bíblia Sagrada" />
-          <DashboardButton
-            href="/view/shop-premium"
-            icon={<ShoppingBag />}
-            title="Nossa Loja"
-          />
+           <DashboardButton href="/view/shop-premium" icon={<ShoppingBag />} title="Nossa Loja"/>
            <DashboardButtonLink
             href="https://biolivre.com.br/cruzterrasanta"
             icon={<Heart />}
             title="Apoie Nossa Missão"
           />
-          {!isStandalone && (
-            <DashboardButton href="/install" icon={<Download />} title="Instalar Aplicativo (APP)" />
-          )}
         </div>
       </main>
-      <footer className="w-full max-w-4xl mt-auto pt-12 pb-4 text-center">
-        {isStandalone && (
-            <p className="text-sm text-muted-foreground mb-2">App já instalado neste dispositivo.</p>
+
+      <footer className="w-full max-w-sm mt-auto pt-12 pb-2 text-center">
+         {!isStandalone && (
+            <div className="fixed bottom-0 left-0 right-0 p-4 bg-background/80 backdrop-blur-sm border-t border-border z-20">
+                 <Button asChild size="lg" className="w-full shadow-lg">
+                    <Link href="/install">
+                        <Download className="mr-2 h-5 w-5" />
+                        Instalar Aplicativo (APP)
+                    </Link>
+                </Button>
+            </div>
         )}
         <p className="text-sm text-muted-foreground">
           Cruz Terra Santa &copy; {new Date().getFullYear()} - Versão 1.3
