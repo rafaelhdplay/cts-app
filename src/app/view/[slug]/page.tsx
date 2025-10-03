@@ -11,7 +11,7 @@ const sections = {
   'biblia-online': { url: 'https://cruzterrasanta.com.br/biblia-sagrada/livros', title: 'Bíblia Online' },
   'oracoes': { url: 'https://cruzterrasanta.com.br/oracao-terco-de-santo/', title: 'Oração, Terço de Santos' },
   'todos-os-santos': { url: 'https://cruzterrasanta.com.br/lista-completa-de-santos-e-icones-catolicos/', title: 'Todos os Santos' },
-  'shop-premium': { url: 'https://shop.cruzterrasanta.com.br/catalogo/', title: 'Shopping Premium' },
+  'shop-premium': { url: 'https://shop.cruzterrasanta.com.br/catalogo/', title: 'Nossa Loja' },
 };
 
 type SectionPageProps = {
