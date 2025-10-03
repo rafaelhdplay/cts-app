@@ -36,8 +36,8 @@ export default function Home() {
 
           {/* Linha 3 */}
           <DashboardButton href="/view/biblia-online" icon={<BookMarked />} title="Bíblia Sagrada" />
-          <DashboardButtonLink
-            href="https://shop.cruzterrasanta.com.br/catalogo/"
+          <DashboardButton
+            href="/view/shop-premium"
             icon={<ShoppingBag />}
             title="Shop Premium"
           />
