@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { ReactNode } from 'react';
@@ -54,24 +55,21 @@ export function DashboardButton({ href, icon, title, className }: DashboardButto
 export function DashboardButtonLink({ href, icon, title, className }: DashboardButtonProps) {
   return (
     <div className={cn("flex flex-col items-center justify-start gap-2", className)}>
-      <a
+      <Link
         href={href}
-        target="_blank"
-        rel="noopener noreferrer"
         className={cn(
           buttonBaseClasses,
-          'bg-primary text-primary-foreground hover:bg-primary/90',
-          'dark:bg-primary dark:hover:bg-primary/90',
+          'bg-[#28a745] hover:bg-[#218838] animate-pulse-slow',
         )}
       >
         <div className={cn(
           iconWrapperClasses,
-          'text-primary-foreground'
+          'text-white'
         )}>
           {icon}
         </div>
-      </a>
-      <h2 className={cn(titleClasses)}>
+      </Link>
+      <h2 className={cn(titleClasses, 'text-[#28a745] dark:text-[#28a745]')}>
         {title}
       </h2>
     </div>

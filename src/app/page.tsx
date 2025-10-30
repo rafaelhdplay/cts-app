@@ -39,10 +39,10 @@ export default function Home() {
           {/* Linha 3 */}
           <DashboardButton href="/view/biblia-online" icon={<BookMarked />} title="Bíblia Sagrada" />
            <DashboardButton href="/view/shop-premium" icon={<ShoppingBag />} title="Nossa Loja"/>
-           <DashboardButton
+           <DashboardButtonLink
             href="/apoie-nossa-missao"
             icon={<Heart />}
-            title="Apoie Nossa Missão"
+            title="Faça Parte da Missão"
           />
         </div>
       </main>
