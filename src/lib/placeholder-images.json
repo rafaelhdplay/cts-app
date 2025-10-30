@@ -1,0 +1,14 @@
+{
+  "hero": {
+    "src": "https://picsum.photos/seed/1/1200/800",
+    "width": 1200,
+    "height": 800,
+    "data-ai-hint": "church interior"
+  },
+  "donation_header": {
+    "src": "https://picsum.photos/seed/2/1200/400",
+    "width": 1200,
+    "height": 400,
+    "data-ai-hint": "helping hands"
+  }
+}
