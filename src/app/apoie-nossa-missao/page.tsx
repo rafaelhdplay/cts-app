@@ -56,7 +56,7 @@ export default function DonationPage() {
               Sua Fé em Ação: Faça Parte da Nossa Missão
             </h1>
             <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
-              O Cruz Terra Santa é um portal 100% gratuito que alcança mais de 96 mil fiéis todos os meses. Sua generosidade é a força que mantém esta obra de evangelização digital viva e no ar.
+              O Cruz Terra Santa é um portal 100% gratuito que alcança mais de 1 milhão fiéis todos os dias. Sua generosidade é a força que mantém esta obra de evangelização digital viva e no ar.
             </p>
             <DonationButton size="lg" className="shadow-lg font-bold text-base sm:text-lg h-12 max-w-md mx-auto">
               QUERO FAZER PARTE DA MISSÃO
