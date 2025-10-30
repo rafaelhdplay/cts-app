@@ -59,7 +59,7 @@ export function DashboardButtonLink({ href, icon, title, className }: DashboardB
         href={href}
         className={cn(
           buttonBaseClasses,
-          'bg-primary hover:bg-primary/90 animate-pulse-slow', 
+          'bg-primary hover:bg-primary/90 animate-breathe', 
         )}
       >
         <div className={cn(
