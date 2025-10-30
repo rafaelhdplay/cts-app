@@ -42,7 +42,7 @@ export default function Home() {
            <DashboardButtonLink
             href="/apoie-nossa-missao"
             icon={<Heart />}
-            title="Faça Parte da Missão"
+            title="Faça Parte dessa Missão"
           />
         </div>
       </main>

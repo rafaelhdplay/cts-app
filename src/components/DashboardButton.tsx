@@ -59,12 +59,12 @@ export function DashboardButtonLink({ href, icon, title, className }: DashboardB
         href={href}
         className={cn(
           buttonBaseClasses,
-          'bg-primary hover:bg-primary/90', // Alterado para a cor primária
+          'bg-primary hover:bg-primary/90 animate-pulse', 
         )}
       >
         <div className={cn(
           iconWrapperClasses,
-          'text-primary-foreground' // Alterado para a cor do texto sobre a cor primária
+          'text-primary-foreground' 
         )}>
           {icon}
         </div>
