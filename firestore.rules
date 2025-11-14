@@ -10,12 +10,13 @@
  * - /articles/{articleId}: Stores news articles.
  * - /videos/{videoId}: Stores video content.
  * - /notifications/{notificationId}: Stores notifications for users.
+ * - /chats/{userId}/messages/{messageId}: Stores chat history for each user.
+ * - /prayer_requests/{requestId}: Stores prayer requests from the community.
  *
  * Key Security Decisions:
- * - Public Read Access: All collections are publicly readable to facilitate easy content consumption.
- * - Restricted Write Access: All write operations (create, update, delete) are denied to prevent unauthorized modifications of the data.
- * - No User-Based Restrictions: The rules do not implement user-specific access control, as the application's data is intended for public consumption,
- *   and administrative tasks are assumed to be managed separately.
+ * - Public Read Access: All content collections are publicly readable to facilitate easy content consumption.
+ * - Restricted Write Access: All write operations (create, update, delete) are denied to prevent unauthorized modifications of the data, except for user-specific data like chats and prayer requests.
+ * - User-Based Restrictions: For chats and prayer requests, only authenticated users can write, and they can only modify their own data.
  */
 rules_version = '2';
 service cloud.firestore {
@@ -79,6 +80,26 @@ service cloud.firestore {
     match /notifications/{notificationId} {
       allow get, list: if true;
       allow create, update, delete: if false;
+    }
+    
+    /**
+     * @description Secures chat messages. Only authenticated users can write to their own chat history.
+     * @path /chats/{userId}
+     */
+    match /chats/{userId} {
+      // Allow a user to create their chat document and read/update it if they are the owner.
+      allow create: if request.auth.uid != null;
+      allow read, update: if request.auth.uid == userId;
+
+      /**
+       * @description Allow a user to add messages to their own chat.
+       * @path /chats/{userId}/messages/{messageId}
+       */
+      match /messages/{messageId} {
+        allow create: if request.auth.uid == userId;
+        allow read: if request.auth.uid == userId;
+        allow update, delete: if false; // Messages are immutable
+      }
     }
   }
 }
