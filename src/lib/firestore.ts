@@ -15,6 +15,10 @@ export interface ChatMessage {
     role: 'user' | 'assistant';
     content: string;
     timestamp: any;
+    imageGenerationStatus?: 'PENDING' | 'COMPLETE' | 'ERROR' | 'NONE';
+    generatedImageUrl?: string | null;
+    generatedImagePrompt?: string | null;
+    errorDetails?: string | null;
 }
 export interface PrayerRequest {
     id: string;
@@ -228,19 +232,34 @@ export const addChatMessage = async (userId: string, message: Omit<ChatMessage, 
   const chatDocRef = doc(db, CHATS_COLLECTION, userId);
   const messagesColRef = collection(chatDocRef, 'messages');
 
+  let messageData: any = {
+    ...message,
+    timestamp: serverTimestamp(),
+  };
+
+  if (message.role === 'user') {
+    messageData = {
+      ...messageData,
+      imageGenerationStatus: 'PENDING',
+      generatedImageUrl: null,
+      generatedImagePrompt: null,
+      errorDetails: null,
+    };
+  } else {
+    messageData = {
+      ...messageData,
+      imageGenerationStatus: 'NONE',
+    };
+  }
+
   try {
-    // Check if the parent chat document exists, if not, create it.
     const chatDoc = await getDoc(chatDocRef);
     if (!chatDoc.exists()) {
-        await setDoc(chatDocRef, { owner: userId, lastUpdate: serverTimestamp() });
+      await setDoc(chatDocRef, { owner: userId, lastUpdate: serverTimestamp() });
     }
 
-    const docRef = await addDoc(messagesColRef, {
-      ...message,
-      timestamp: serverTimestamp(),
-    });
+    const docRef = await addDoc(messagesColRef, messageData);
 
-    // Also update the lastUpdate timestamp on the parent document
     await updateDoc(chatDocRef, { lastUpdate: serverTimestamp() });
 
     return docRef.id;
