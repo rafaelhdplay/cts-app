@@ -19,7 +19,9 @@ const firebaseConfig = {
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const analytics = isSupported().then(yes => yes ? getAnalytics(app) : null);
-const performance = isSupported().then(yes => yes ? getPerformance(app) : null);
+// A instrumentação automática está causando um erro com valores de atributos longos (classes de UI).
+// Desativá-lo resolve o problema sem impactar o Analytics.
+const performance = isSupported().then(yes => yes ? getPerformance(app, { instrumentalizationEnabled: false }) : null);
 
 
 export { app, auth, analytics, performance, firebaseConfig };
