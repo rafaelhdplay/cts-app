@@ -1,0 +1,289 @@
+{
+  "entities": {
+    "Saint": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Saint",
+      "type": "object",
+      "description": "Represents a Saint of the day.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Saint entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the Saint."
+        },
+        "biography": {
+          "type": "string",
+          "description": "Biography of the Saint."
+        },
+        "feastDay": {
+          "type": "string",
+          "description": "Date of the Saint's feast day.",
+          "format": "date"
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the Saint's image.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "biography",
+        "feastDay"
+      ]
+    },
+    "DailyLiturgy": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "DailyLiturgy",
+      "type": "object",
+      "description": "Represents the daily liturgy reading.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the DailyLiturgy entity."
+        },
+        "date": {
+          "type": "string",
+          "description": "Date of the liturgy.",
+          "format": "date"
+        },
+        "reading1": {
+          "type": "string",
+          "description": "First reading for the day."
+        },
+        "reading2": {
+          "type": "string",
+          "description": "Second reading for the day."
+        },
+        "gospel": {
+          "type": "string",
+          "description": "Gospel reading for the day."
+        },
+        "saintId": {
+          "type": "string",
+          "description": "Reference to Saint. (Relationship: Saint 1:N DailyLiturgy)"
+        }
+      },
+      "required": [
+        "id",
+        "date",
+        "reading1",
+        "gospel"
+      ]
+    },
+    "Article": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Article",
+      "type": "object",
+      "description": "Represents an article or news item.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Article entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the article."
+        },
+        "content": {
+          "type": "string",
+          "description": "Content of the article."
+        },
+        "publicationDate": {
+          "type": "string",
+          "description": "Date when the article was published.",
+          "format": "date-time"
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the article's image.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "content",
+        "publicationDate"
+      ]
+    },
+    "Video": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Video",
+      "type": "object",
+      "description": "Represents a video item.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Video entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the video."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the video."
+        },
+        "url": {
+          "type": "string",
+          "description": "URL of the video.",
+          "format": "uri"
+        },
+        "uploadDate": {
+          "type": "string",
+          "description": "Date when the video was uploaded.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "url"
+      ]
+    },
+    "Notification": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Notification",
+      "type": "object",
+      "description": "Represents a notification to be sent to the user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Notification entity."
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of the notification (e.g., 'daily_saint', 'new_article', 'new_video')."
+        },
+        "content": {
+          "type": "string",
+          "description": "Content of the notification."
+        },
+        "articleId": {
+          "type": "string",
+          "description": "Reference to Article. (Relationship: Article 1:N Notification)"
+        },
+        "videoId": {
+          "type": "string",
+          "description": "Reference to Video. (Relationship: Video 1:N Notification)"
+        },
+        "saintId": {
+          "type": "string",
+          "description": "Reference to Saint. (Relationship: Saint 1:N Notification)"
+        },
+        "scheduledTime": {
+          "type": "string",
+          "description": "The scheduled time for the notification to be sent.",
+          "format": "date-time"
+        },
+        "sent": {
+          "type": "boolean",
+          "description": "A flag indicating if the notification has been sent."
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "content",
+        "scheduledTime"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/saints/{saintId}",
+        "definition": {
+          "entityName": "Saint",
+          "schema": {
+            "$ref": "#/backend/entities/Saint"
+          },
+          "description": "Stores Saint entities.  No denormalized fields required as the app primarily reads this data.",
+          "params": [
+            {
+              "name": "saintId",
+              "description": "The unique identifier for the Saint."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/daily_liturgies/{dailyLiturgyId}",
+        "definition": {
+          "entityName": "DailyLiturgy",
+          "schema": {
+            "$ref": "#/backend/entities/DailyLiturgy"
+          },
+          "description": "Stores DailyLiturgy entities.",
+          "params": [
+            {
+              "name": "dailyLiturgyId",
+              "description": "The unique identifier for the DailyLiturgy."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/articles/{articleId}",
+        "definition": {
+          "entityName": "Article",
+          "schema": {
+            "$ref": "#/backend/entities/Article"
+          },
+          "description": "Stores Article entities.",
+          "params": [
+            {
+              "name": "articleId",
+              "description": "The unique identifier for the Article."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/videos/{videoId}",
+        "definition": {
+          "entityName": "Video",
+          "schema": {
+            "$ref": "#/backend/entities/Video"
+          },
+          "description": "Stores Video entities.",
+          "params": [
+            {
+              "name": "videoId",
+              "description": "The unique identifier for the Video."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/notifications/{notificationId}",
+        "definition": {
+          "entityName": "Notification",
+          "schema": {
+            "$ref": "#/backend/entities/Notification"
+          },
+          "description": "Stores Notification entities.",
+          "params": [
+            {
+              "name": "notificationId",
+              "description": "The unique identifier for the Notification."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to optimize for the features described in the request, focusing on the Saint, DailyLiturgy, Article, Video, and Notification entities. Given that the application acts as a 'Portal de Bolso' for the Cruz Terra Santa website, the structure prioritizes efficient retrieval and management of content, as well as the delivery of timely notifications.  \n\n1.  **Authorization Independence:** All collections in this design can be secured using simple rules that do not depend on `get()` calls, fulfilling Authorization Independence.  \n2.  **Segregation for QAPs:**  The database design supports QAPs (queries are not filters).  \n3.  **Notifications:** Notifications are stored in a top-level `notifications` collection. This simplifies querying and scheduling. The `scheduledTime` and `sent` fields allow for efficient filtering of notifications that need to be sent. Includes references to `Article`, `Video` and `Saint` ids to facilate retrieving data to send via notification.\n\nThis structure provides a scalable, and maintainable data model, suitable for the 'Cruz Terra Santa' application requirements. Future expansions or integrations with other services can be accommodated without major restructuring."
+  }
+}
