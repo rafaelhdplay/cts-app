@@ -15,7 +15,7 @@ export interface ChatMessage {
     role: 'user' | 'assistant';
     content: string;
     timestamp: any;
-    imageGenerationStatus?: 'PENDING' | 'COMPLETE' | 'ERROR' | 'NONE';
+    imageGenerationStatus?: 'PENDING' | 'SUCCESS' | 'ERROR' | 'NONE';
     generatedImageUrl?: string | null;
     generatedImagePrompt?: string | null;
     errorDetails?: string | null;
