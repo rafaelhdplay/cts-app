@@ -16,7 +16,7 @@ export interface PlaylistItem {
   videoId: string;
 }
 
-const API_KEY = 'AIzaSyCFv7eUGuj9WQVqpbClbFqTiWBesxylpck';
+const API_KEY = process.env.NEXT_PUBLIC_YOUTUBE_API_KEY;
 const PLAYLIST_ID = 'PL4cm_aFcOm34IgzA4zbF9N7r5I4HpSOh5';
 const YOUTUBE_API_URL = 'https://www.googleapis.com/youtube/v3/playlistItems';
 
@@ -86,6 +86,13 @@ export function VideoGallery() {
     const fetchVideos = async () => {
       setIsLoading(true);
       setError(null);
+
+      if (!API_KEY) {
+        setError('A chave da API do YouTube não está configurada.');
+        setIsLoading(false);
+        return;
+      }
+
       const url = `${YOUTUBE_API_URL}?part=snippet&playlistId=${PLAYLIST_ID}&maxResults=50&key=${API_KEY}`;
 
       try {

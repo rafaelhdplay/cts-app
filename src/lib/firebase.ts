@@ -8,11 +8,11 @@ import { getAuth } from "firebase/auth";
 const firebaseConfig = {
   projectId: "terra-santa-pocket",
   appId: "1:559628029483:web:5daf8b319d499290f0e46e",
-  storageBucket: "terra-santa-pocket.firebasestorage.app",
+  storageBucket: "terra-santa-pocket.appspot.com",
   apiKey: "AIzaSyCFv7eUGuj9WQVqpbClbFqTiWBesxylpck",
   authDomain: "terra-santa-pocket.firebaseapp.com",
-  measurementId: "G-1P6TH2CSNT",
-  messagingSenderId: "559628029483"
+  messagingSenderId: "559628029483",
+  measurementId: "G-1P6TH2CSNT"
 };
 
 
