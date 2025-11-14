@@ -3,7 +3,8 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Send, Sparkles, Loader2 } from 'lucide-react';
+import Image from 'next/image';
+import { ArrowLeft, Send, Sparkles, Loader2, Image as ImageIcon, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -11,6 +12,7 @@ import { cn } from '@/lib/utils';
 import { askFaithAssistant } from '@/ai/flows/chat-flow';
 import { useAuth } from '@/hooks/useAuth';
 import { addChatMessage, getChatHistory, ChatMessage } from '@/lib/firestore';
+import { getStorage, ref, getDownloadURL } from 'firebase/storage';
 import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -52,6 +54,95 @@ const LoginRequired = () => {
     );
 };
 
+const PrayerImage = ({ storagePath }: { storagePath: string }) => {
+    const [imageUrl, setImageUrl] = useState<string | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (!storagePath) return;
+
+        const fetchImageUrl = async () => {
+            setIsLoading(true);
+            setError(null);
+            try {
+                const storage = getStorage();
+                const imageRef = ref(storage, storagePath);
+                const url = await getDownloadURL(imageRef);
+                setImageUrl(url);
+            } catch (err) {
+                console.error("Error getting image download URL: ", err);
+                setError("Falha ao carregar a imagem.");
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchImageUrl();
+    }, [storagePath]);
+
+    if (isLoading) {
+        return (
+            <div className="flex items-center justify-center h-48 bg-muted/50 rounded-lg mt-2">
+                <Loader2 className="h-6 w-6 animate-spin text-primary" />
+            </div>
+        );
+    }
+
+    if (error) {
+        return (
+            <div className="text-xs text-destructive mt-2 text-center p-2 bg-destructive/10 rounded-md">
+                {error}
+            </div>
+        );
+    }
+
+    if (imageUrl) {
+        return (
+             <div className="mt-2 rounded-lg overflow-hidden border-2 border-primary/20 shadow-md">
+                <Image
+                    src={imageUrl}
+                    alt="Imagem de reflexão gerada pela oração"
+                    width={400}
+                    height={400}
+                    className="w-full h-auto object-cover"
+                />
+            </div>
+        );
+    }
+
+    return null;
+}
+
+const ImageGenerationStatus = ({ message }: { message: ChatMessage }) => {
+    if (!message.imageGenerationStatus || message.imageGenerationStatus === 'NONE' || message.role !== 'user') {
+        return null;
+    }
+
+    switch (message.imageGenerationStatus) {
+        case 'PENDING':
+            return (
+                <div className="text-xs text-muted-foreground mt-2 flex items-center justify-center gap-2 p-2 bg-background/50 rounded-md">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Gerando sua imagem de reflexão...</span>
+                </div>
+            );
+        case 'SUCCESS':
+             if (message.generatedImageUrl) {
+                return <PrayerImage storagePath={message.generatedImageUrl} />;
+            }
+            return null;
+        case 'ERROR':
+            return (
+                <div className="text-xs text-destructive-foreground mt-2 p-2 bg-destructive/80 rounded-md">
+                    <p>Não foi possível gerar a imagem desta vez.</p>
+                </div>
+            );
+        default:
+            return null;
+    }
+}
+
 
 export default function ChatPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -72,11 +163,12 @@ export default function ChatPage() {
         setMessages(history);
       });
       return () => unsubscribe();
+    } else {
+        setMessages([]); // Clear messages on logout
     }
   }, [user]);
   
   useEffect(() => {
-    // Defer scroll to allow DOM to update
     setTimeout(scrollToBottom, 100);
   }, [messages, isLoading, scrollToBottom]);
 
@@ -87,29 +179,25 @@ export default function ChatPage() {
     const currentInput = input;
     setInput('');
     
-    // Optimistically add user message to UI
+    // Optimistically add user message to UI (without waiting for Firestore)
     const userMessage: ChatMessage = {
       id: Date.now().toString(),
       role: 'user',
       content: currentInput,
       timestamp: new Date(),
+      imageGenerationStatus: 'PENDING',
     };
     setMessages(prev => [...prev, userMessage]);
-
-    // Save user message to Firestore, but don't wait for it
+    
+    // Save user message and trigger assistant response
     addChatMessage(user.uid, { role: 'user', content: currentInput });
     
     setIsLoading(true);
 
     try {
       const { response } = await askFaithAssistant({ query: currentInput });
-      const assistantMessage: ChatMessage = {
-        id: (Date.now() + 1).toString(),
-        role: 'assistant',
-        content: response,
-        timestamp: new Date(),
-      };
-      // Save assistant response to Firestore
+      // The assistant's response will be added via the real-time listener
+      // but we add it to firestore here
       await addChatMessage(user.uid, { role: 'assistant', content: response });
     } catch (error) {
       console.error('Error calling AI assistant:', error);
@@ -153,35 +241,47 @@ export default function ChatPage() {
         className="flex-1 flex flex-col overflow-hidden"
       >
         <main className="flex-1 overflow-y-auto" ref={scrollViewportRef}>
-            <div className="p-4 space-y-6">
-            {messages.map((message, index) => (
+            <div className="p-4 space-y-4">
+            {messages.map((message) => (
                 <div
-                key={message.id || index}
+                key={message.id}
                 className={cn(
-                    'flex items-start gap-3',
+                    'flex items-start gap-3 w-full',
                     message.role === 'user' ? 'justify-end' : 'justify-start'
                 )}
                 >
-                {message.role === 'assistant' && (
-                    <Avatar className="w-8 h-8 border-2 border-primary shrink-0">
-                    <AvatarFallback className="bg-primary text-primary-foreground">
-                        <Sparkles className="w-4 h-4" />
-                    </AvatarFallback>
-                    </Avatar>
-                )}
-                <div
-                    className={cn(
-                    'max-w-[85%] rounded-xl p-3 text-sm whitespace-pre-wrap shadow-md',
-                    message.role === 'user'
-                        ? 'bg-primary text-primary-foreground rounded-br-none'
-                        : 'bg-card text-card-foreground rounded-bl-none'
-                    )}
-                >
-                    {message.content}
-                </div>
+                    <div className={cn('flex flex-col w-full', message.role === 'user' ? 'items-end' : 'items-start')}>
+                        <div
+                        className={cn(
+                            'flex items-start gap-3',
+                             message.role === 'user' ? 'flex-row-reverse' : 'flex-row'
+                        )}
+                        >
+                            {message.role === 'assistant' && (
+                                <Avatar className="w-8 h-8 border-2 border-primary shrink-0">
+                                <AvatarFallback className="bg-primary text-primary-foreground">
+                                    <Sparkles className="w-4 h-4" />
+                                </AvatarFallback>
+                                </Avatar>
+                            )}
+                             <div
+                                className={cn(
+                                'max-w-[85%] rounded-xl p-3 text-sm whitespace-pre-wrap shadow-md',
+                                message.role === 'user'
+                                    ? 'bg-primary text-primary-foreground rounded-br-none'
+                                    : 'bg-card text-card-foreground rounded-bl-none'
+                                )}
+                            >
+                                {message.content}
+                            </div>
+                        </div>
+                         <div className="w-full max-w-[85%]">
+                            <ImageGenerationStatus message={message} />
+                        </div>
+                    </div>
                 </div>
             ))}
-            {isLoading && (
+            {isLoading && messages.at(-1)?.role === 'user' && (
                 <div className="flex items-start gap-3 justify-start">
                 <Avatar className="w-8 h-8 border-2 border-primary shrink-0">
                     <AvatarFallback className="bg-primary text-primary-foreground">
@@ -229,7 +329,11 @@ export default function ChatPage() {
         <h1 className={cn('text-lg font-headline font-semibold text-foreground truncate', 'sm:text-xl')}>
           Peça sua Oração
         </h1>
-        <div className="w-10"></div> {/* Spacer */}
+        <Button variant="ghost" size="icon" asChild>
+            <Link href="/comunidade" aria-label="Ir para o Mural da Comunidade">
+                <Users className="h-5 w-5" />
+            </Link>
+        </Button>
       </header>
        <AnimatePresence mode="wait">
         {renderContent()}

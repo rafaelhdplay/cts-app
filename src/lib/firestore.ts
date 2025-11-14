@@ -1,5 +1,5 @@
 
-import { collection, addDoc, serverTimestamp, query, orderBy, onSnapshot, doc, updateDoc, arrayUnion, arrayRemove, increment, getDoc, where, deleteDoc, getDocs, setDoc, limit, startAfter } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, query, orderBy, onSnapshot, doc, updateDoc, arrayUnion, arrayRemove, increment, getDoc, where, deleteDoc, getDocs, setDoc } from 'firebase/firestore';
 import { getFirestore } from 'firebase/firestore';
 import { app } from './firebase';
 import { User } from 'firebase/auth';
@@ -237,6 +237,7 @@ export const addChatMessage = async (userId: string, message: Omit<ChatMessage, 
     timestamp: serverTimestamp(),
   };
 
+  // Se a mensagem é do usuário, marca para geração de imagem.
   if (message.role === 'user') {
     messageData = {
       ...messageData,
@@ -246,6 +247,7 @@ export const addChatMessage = async (userId: string, message: Omit<ChatMessage, 
       errorDetails: null,
     };
   } else {
+    // Respostas do assistente não geram imagens.
     messageData = {
       ...messageData,
       imageGenerationStatus: 'NONE',
@@ -260,6 +262,7 @@ export const addChatMessage = async (userId: string, message: Omit<ChatMessage, 
 
     const docRef = await addDoc(messagesColRef, messageData);
 
+    // Atualiza o documento principal do chat para registrar a última atividade
     await updateDoc(chatDocRef, { lastUpdate: serverTimestamp() });
 
     return docRef.id;
