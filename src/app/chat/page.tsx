@@ -54,96 +54,6 @@ const LoginRequired = () => {
     );
 };
 
-const PrayerImage = ({ storagePath }: { storagePath: string }) => {
-    const [imageUrl, setImageUrl] = useState<string | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-
-    useEffect(() => {
-        if (!storagePath) return;
-
-        const fetchImageUrl = async () => {
-            setIsLoading(true);
-            setError(null);
-            try {
-                const storage = getStorage();
-                const imageRef = ref(storage, storagePath);
-                const url = await getDownloadURL(imageRef);
-                setImageUrl(url);
-            } catch (err) {
-                console.error("Error getting image download URL: ", err);
-                setError("Falha ao carregar a imagem.");
-            } finally {
-                setIsLoading(false);
-            }
-        };
-
-        fetchImageUrl();
-    }, [storagePath]);
-
-    if (isLoading) {
-        return (
-            <div className="flex items-center justify-center h-48 bg-muted/50 rounded-lg mt-2">
-                <Loader2 className="h-6 w-6 animate-spin text-primary" />
-            </div>
-        );
-    }
-
-    if (error) {
-        return (
-            <div className="text-xs text-destructive mt-2 text-center p-2 bg-destructive/10 rounded-md">
-                {error}
-            </div>
-        );
-    }
-
-    if (imageUrl) {
-        return (
-             <div className="mt-2 rounded-lg overflow-hidden border-2 border-primary/20 shadow-md">
-                <Image
-                    src={imageUrl}
-                    alt="Imagem de reflexão gerada pela oração"
-                    width={400}
-                    height={400}
-                    className="w-full h-auto object-cover"
-                />
-            </div>
-        );
-    }
-
-    return null;
-}
-
-const ImageGenerationStatus = ({ message }: { message: ChatMessage }) => {
-    if (!message.imageGenerationStatus || message.imageGenerationStatus === 'NONE' || message.role !== 'user') {
-        return null;
-    }
-
-    switch (message.imageGenerationStatus) {
-        case 'PENDING':
-            return (
-                <div className="text-xs text-muted-foreground mt-2 flex items-center justify-center gap-2 p-2 bg-background/50 rounded-md">
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    <span>Gerando sua imagem de reflexão...</span>
-                </div>
-            );
-        case 'SUCCESS':
-             if (message.generatedImageUrl) {
-                return <PrayerImage storagePath={message.generatedImageUrl} />;
-            }
-            return null;
-        case 'ERROR':
-            return (
-                <div className="text-xs text-destructive-foreground mt-2 p-2 bg-destructive/80 rounded-md">
-                    <p>Não foi possível gerar a imagem desta vez.</p>
-                </div>
-            );
-        default:
-            return null;
-    }
-}
-
-
 export default function ChatPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
@@ -185,7 +95,6 @@ export default function ChatPage() {
       role: 'user',
       content: currentInput,
       timestamp: new Date(),
-      imageGenerationStatus: 'PENDING',
     };
     setMessages(prev => [...prev, userMessage]);
     
@@ -276,7 +185,7 @@ export default function ChatPage() {
                             </div>
                         </div>
                          <div className="w-full max-w-[85%]">
-                            <ImageGenerationStatus message={message} />
+                            {/* ImageGenerationStatus component removed */}
                         </div>
                     </div>
                 </div>

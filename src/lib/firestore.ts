@@ -232,27 +232,12 @@ export const addChatMessage = async (userId: string, message: Omit<ChatMessage, 
   const chatDocRef = doc(db, CHATS_COLLECTION, userId);
   const messagesColRef = collection(chatDocRef, 'messages');
 
-  let messageData: any = {
+  // Image generation is temporarily disabled.
+  const messageData: any = {
     ...message,
     timestamp: serverTimestamp(),
+    imageGenerationStatus: 'NONE',
   };
-
-  // Se a mensagem é do usuário, marca para geração de imagem.
-  if (message.role === 'user') {
-    messageData = {
-      ...messageData,
-      imageGenerationStatus: 'PENDING',
-      generatedImageUrl: null,
-      generatedImagePrompt: null,
-      errorDetails: null,
-    };
-  } else {
-    // Respostas do assistente não geram imagens.
-    messageData = {
-      ...messageData,
-      imageGenerationStatus: 'NONE',
-    };
-  }
 
   try {
     const chatDoc = await getDoc(chatDocRef);
