@@ -4,7 +4,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft, Send, Sparkles, Loader2, Image as ImageIcon, Users, NotebookPen } from 'lucide-react';
+import { ArrowLeft, Send, Sparkles, Loader2, Image as ImageIcon, Users, HandHeart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -41,7 +41,7 @@ const LoginRequired = () => {
 
     return (
         <div className="flex flex-col items-center justify-center text-center p-8 h-full">
-            <NotebookPen className="h-12 w-12 text-primary mb-4" />
+            <HandHeart className="h-12 w-12 text-primary mb-4" />
             <h3 className="text-xl font-semibold mb-2">Salve seu Histórico de Orações</h3>
             <p className="text-muted-foreground max-w-sm mb-6">
                 Faça login para criar uma conversa contínua em nosso CHAT e poder rever suas orações a qualquer momento.
@@ -169,7 +169,7 @@ export default function ChatPage() {
                             {message.role === 'assistant' && (
                                 <Avatar className="w-8 h-8 border-2 border-primary shrink-0">
                                 <AvatarFallback className="bg-primary text-primary-foreground">
-                                    <NotebookPen className="w-4 h-4" />
+                                    <HandHeart className="w-4 h-4" />
                                 </AvatarFallback>
                                 </Avatar>
                             )}
@@ -194,7 +194,7 @@ export default function ChatPage() {
                 <div className="flex items-start gap-3 justify-start">
                 <Avatar className="w-8 h-8 border-2 border-primary shrink-0">
                     <AvatarFallback className="bg-primary text-primary-foreground">
-                    <NotebookPen className="w-4 h-4" />
+                    <HandHeart className="w-4 h-4" />
                     </AvatarFallback>
                 </Avatar>
                 <div className="bg-card text-card-foreground rounded-xl p-3 shadow-md rounded-bl-none">
