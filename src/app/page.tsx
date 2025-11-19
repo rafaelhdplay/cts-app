@@ -4,7 +4,7 @@
 import { DashboardButton, DashboardButtonLink } from '@/components/DashboardButton';
 import { Logo } from '@/components/Logo';
 import { usePWA } from '@/hooks/usePWA';
-import { ScrollText, Users, PlaySquare, Heart, BookMarked, Shield, NotebookText, HandHeart, Download, ShoppingBag } from 'lucide-react';
+import { ScrollText, Users, PlaySquare, Heart, BookMarked, Shield, NotebookText, FlameKindling, Download, ShoppingBag } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { UserMenu } from '@/components/UserMenu';
 import Link from 'next/link';
@@ -29,7 +29,7 @@ export default function Home() {
           {/* Linha 1 */}
           <DashboardButton href="/view/versiculo-salmo-do-dia" icon={<ScrollText />} title="Versículo/Salmo do Dia" />
           <DashboardButton href="/videos" icon={<PlaySquare />} title="Orações do Dia (Videoteca)" />
-          <DashboardButton href="/chat" icon={<HandHeart />} title="Peça sua Oração" />
+          <DashboardButton href="/chat" icon={<FlameKindling />} title="Peça sua Oração" />
           
           {/* Linha 2 */}
           <DashboardButton href="/view/todos-os-santos" icon={<Users />} title="Todos os Santos" />
