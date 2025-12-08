@@ -43,7 +43,7 @@ export const prayerToImageFlow = ai.defineFlow(
       // 2. PASSO A (TRADUÇÃO): Chamar o Gemini
       const llmResponse = await run('translate-prayer', async () =>
         ai.generate({
-          model: 'googleai/gemini-1.5-flash-latest', // Modelo de TEXTO
+          model: 'gemini-pro', // Modelo de TEXTO
           system: prayerToImageSystemPrompt,
           prompt: prayerText,
         })
