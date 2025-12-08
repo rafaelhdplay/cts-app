@@ -39,6 +39,7 @@ const faithAssistantFlow = ai.defineFlow(
   },
   async input => {
     const { output } = await ai.generate({
+        model: 'googleai/gemini-pro',
         prompt: prompt.prompt,
         system: prompt.system,
         input: input,
