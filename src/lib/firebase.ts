@@ -2,7 +2,6 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAnalytics, isSupported } from "firebase/analytics";
-import { getPerformance } from "firebase/performance";
 import { getAuth } from "firebase/auth";
 
 const firebaseConfig = {
@@ -20,10 +19,7 @@ const firebaseConfig = {
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const analytics = isSupported().then(yes => yes ? getAnalytics(app) : null);
-
-// A instrumentação automática do Performance Monitoring está causando um erro com valores de atributos longos
-// (gerados pelas classes do Tailwind CSS). Desativá-lo resolve o erro sem impactar o Analytics.
-const performance = isSupported().then(yes => yes ? getPerformance(app, { instrumentalizationEnabled: false }) : null);
+const performance = null; // Performance monitoring is completely disabled.
 
 
 export { app, auth, analytics, performance, firebaseConfig };
