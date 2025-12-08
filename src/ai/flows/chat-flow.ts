@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview Flow for the AI Faith Assistant.
@@ -47,7 +48,7 @@ const faithAssistantFlow = ai.defineFlow(
     const { output } = await ai.generate({
       model: googleAI.model('gemini-1.5-flash'),
       messages: messages.map(m => ({
-        role: m.role,
+        role: m.role === 'assistant' ? 'model' : m.role,
         content: m.content as MessageDataPart[],
       })),
       output: {
