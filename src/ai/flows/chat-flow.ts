@@ -8,6 +8,7 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {googleAI} from '@genkit-ai/google-genai';
 import {z} from 'genkit';
 
 const FaithAssistantInputSchema = z.object({
@@ -39,7 +40,7 @@ const faithAssistantFlow = ai.defineFlow(
   },
   async input => {
     const { output } = await ai.generate({
-        model: 'googleai/gemini-pro',
+        model: googleAI.model('gemini-1.5-pro'),
         prompt: prompt.prompt,
         system: prompt.system,
         input: input,
