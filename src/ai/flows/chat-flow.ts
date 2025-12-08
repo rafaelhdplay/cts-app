@@ -44,23 +44,12 @@ const faithAssistantFlow = ai.defineFlow(
   async input => {
     const { messages } = input;
 
-    const systemMessage = messages.find((m) => m.role === 'system');
-
-    const lastUserMessage = messages.findLast((m) => m.role === 'user');
-    const userPrompt = lastUserMessage?.content[0]?.text || '';
-    
-    const history = messages
-     .filter((m) => m !== systemMessage && m !== lastUserMessage)
-     .map((m) => ({
-        role: m.role,
-        content: m.content.map(c => ({ text: c.text })) as MessageDataPart[],
-      }));
-
     const { output } = await ai.generate({
-      model: googleAI.model('gemini-1.5-pro'),
-      prompt: userPrompt,
-      system: systemMessage?.content[0]?.text,
-      history: history,
+      model: googleAI.model('gemini-1.5-flash'),
+      messages: messages.map(m => ({
+        role: m.role,
+        content: m.content as MessageDataPart[],
+      })),
       output: {
         schema: FaithAssistantOutputSchema,
       }
