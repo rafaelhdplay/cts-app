@@ -36,6 +36,17 @@ export async function askFaithAssistant(input: FaithAssistantInput): Promise<Fai
   return faithAssistantFlow(input);
 }
 
+const prompt = ai.definePrompt({
+    name: 'faithAssistantPrompt',
+    input: { schema: FaithAssistantInputSchema },
+    output: { schema: FaithAssistantOutputSchema },
+    messages: (input) =>
+      input.messages.map((m) => ({
+        content: m.content as MessageDataPart[],
+        role: m.role === 'assistant' ? 'model' : m.role,
+      })),
+});
+
 const faithAssistantFlow = ai.defineFlow(
   {
     name: 'faithAssistantFlow',
@@ -43,17 +54,14 @@ const faithAssistantFlow = ai.defineFlow(
     outputSchema: FaithAssistantOutputSchema,
   },
   async input => {
-    const { messages } = input;
-
     const { output } = await ai.generate({
       model: googleAI.model('gemini-1.5-flash'),
-      messages: messages.map(m => ({
-        role: m.role === 'assistant' ? 'model' : m.role,
-        content: m.content as MessageDataPart[],
-      })),
+      prompt: prompt.prompt,
+      messages: prompt.messages(input),
       output: {
+        format: 'json',
         schema: FaithAssistantOutputSchema,
-      }
+      },
     });
 
     return output!;
