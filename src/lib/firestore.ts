@@ -15,10 +15,6 @@ export interface ChatMessage {
     role: 'user' | 'assistant';
     content: string;
     timestamp: any;
-    imageGenerationStatus?: 'PENDING' | 'SUCCESS' | 'ERROR' | 'NONE';
-    generatedImageUrl?: string | null;
-    generatedImagePrompt?: string | null;
-    errorDetails?: string | null;
 }
 export interface PrayerRequest {
     id: string;
@@ -232,11 +228,9 @@ export const addChatMessage = async (userId: string, message: Omit<ChatMessage, 
   const chatDocRef = doc(db, CHATS_COLLECTION, userId);
   const messagesColRef = collection(chatDocRef, 'messages');
 
-  // Image generation is temporarily disabled.
   const messageData: any = {
     ...message,
     timestamp: serverTimestamp(),
-    imageGenerationStatus: 'NONE',
   };
 
   try {
