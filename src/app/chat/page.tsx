@@ -3,8 +3,7 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
-import { ArrowLeft, Send, Sparkles, Loader2, Image as ImageIcon, Users, Church } from 'lucide-react';
+import { ArrowLeft, Send, Church, Loader2, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -12,10 +11,11 @@ import { cn } from '@/lib/utils';
 import { askFaithAssistant } from '@/ai/flows/chat-flow';
 import { useAuth } from '@/hooks/useAuth';
 import { addChatMessage, getChatHistory, ChatMessage } from '@/lib/firestore';
-import { getStorage, ref, getDownloadURL } from 'firebase/storage';
 import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { motion, AnimatePresence } from 'framer-motion';
+
+const systemPrompt = `Você é o 'Frei IA', um assistente virtual especialista na Doutrina Católica Apostólica Romana, baseado no conteúdo do site Cruz Terra Santa. Sua missão é ajudar os usuários a aprofundar sua fé. Responda a todas as perguntas estritamente dentro da perspectiva da fé e da tradição católica. Se pedirem uma oração, escreva uma oração piedosa e original. Se pedirem sobre um santo, resuma sua vida. Se a pergunta for fora deste escopo (política, ódio, outros credos), recuse educadamente, afirmando que você só pode discutir temas da fé católica. Mantenha sempre um tom pastoral, respeitoso e acolhedor.`;
 
 const LoginRequired = () => {
     const [isLoading, setIsLoading] = useState(false);
@@ -85,28 +85,34 @@ export default function ChatPage() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!input.trim() || isLoading || !user) return;
-
+  
     const currentInput = input;
     setInput('');
-    
-    // Optimistically add user message to UI (without waiting for Firestore)
+  
     const userMessage: ChatMessage = {
       id: Date.now().toString(),
       role: 'user',
       content: currentInput,
       timestamp: new Date(),
     };
-    setMessages(prev => [...prev, userMessage]);
-    
-    // Save user message and trigger assistant response
+  
+    const currentMessages = [...messages, userMessage];
+    setMessages(currentMessages);
     addChatMessage(user.uid, { role: 'user', content: currentInput });
-    
+  
     setIsLoading(true);
-
+  
     try {
-      const { response } = await askFaithAssistant({ query: currentInput });
-      // The assistant's response will be added via the real-time listener
-      // but we add it to firestore here
+      // Prepare messages for the AI flow
+      const flowMessages = [
+        { role: 'system', content: [{ text: systemPrompt }] },
+        ...currentMessages.map(m => ({
+          role: m.role,
+          content: [{ text: m.content }],
+        })),
+      ] as any; // Cast to any to match expected flow input type for now
+  
+      const { response } = await askFaithAssistant({ messages: flowMessages });
       await addChatMessage(user.uid, { role: 'assistant', content: response });
     } catch (error) {
       console.error('Error calling AI assistant:', error);
